@@ -1,0 +1,58 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.directory
+*~
+
+# Editors and IDEs
+# .vscode/ is not ignored: its settings and launch files are meant to be shared.
+*.swp
+.history
+.project
+.classpath
+.settings/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Secrets and signing keys
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+.claude/settings.local.json
+
+# Local database files (the app stores its data outside the project)
+*.db
+*.sqlite
+
+# Logs and compiled output
+*.log
+*.class
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/

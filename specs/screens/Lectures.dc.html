@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organize lectures</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{text-decoration:none;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #1F4E9E;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;background:#F2F3F5;font-family:Inter,system-ui,sans-serif;color:#14181F;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="height:64px;flex:none;display:flex;align-items:center;gap:4px;padding:0 20px 0 8px">
+    <a href="Settings.dc.html" aria-label="Back to settings" style="width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:20px;font-weight:700">Organize lectures</h1>
+  </div>
+
+  <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 110px;display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{ rows }}" as="l" hint-placeholder-count="3">
+      <div style="background:#fff;border:1px solid #E3E5E9;border-radius:20px;display:flex;align-items:center;padding-right:6px">
+        <a href="LectureDetail.dc.html" style="flex:1;min-width:0;padding:16px 8px 16px 18px;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.name }}</span>
+          <span style="font-size:14px;color:#5A6371;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.sub }}</span>
+        </a>
+        <button type="button" aria-label="{{ l.renameLabel }}" onClick="{{ l.onRename }}" style="width:44px;height:44px;border:none;background:transparent;border-radius:22px;color:#3E4654;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
+        </button>
+        <button type="button" aria-label="{{ l.deleteLabel }}" onClick="{{ l.onDelete }}" style="width:44px;height:44px;border:none;background:transparent;border-radius:22px;color:#A12D1F;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+    </sc-for>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:48px 20px;text-align:center;font-size:15px;color:#5A6371">No lectures yet. Create the first one with the button below.</div>
+    </sc-if>
+  </div>
+
+  <a href="LectureNew.dc.html" style="position:absolute;right:20px;bottom:28px;height:56px;padding:0 22px 0 18px;border-radius:28px;background:#1F4E9E;color:#fff;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;box-shadow:0 10px 24px rgba(31,78,158,.35)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    New lecture
+  </a>
+
+  <sc-if value="{{ showRename }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(20,24,31,.5);display:flex;align-items:center;justify-content:center;padding:24px">
+      <form role="dialog" aria-modal="true" aria-labelledby="rn-title" onSubmit="{{ onSaveRename }}" style="width:100%;background:#fff;border-radius:24px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px">
+        <h2 id="rn-title" style="margin:0;font-size:20px;font-weight:700">Rename lecture</h2>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="rn-input" style="font-size:12px;font-weight:600;color:#5A6371">Lecture name</label>
+          <input id="rn-input" type="text" value="{{ draft }}" onChange="{{ onDraft }}" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="button" onClick="{{ onCancel }}" style="flex:1;height:48px;border-radius:14px;border:1.5px solid #D5D9E0;background:#fff;color:#14181F;font-size:16px;font-weight:600;cursor:pointer">Cancel</button>
+          <button type="submit" style="flex:1;height:48px;border-radius:14px;border:none;background:#1F4E9E;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Save</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showDelete }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(20,24,31,.5);display:flex;align-items:center;justify-content:center;padding:24px">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="dl-title" aria-describedby="dl-text" style="width:100%;background:#fff;border-radius:24px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px">
+        <h2 id="dl-title" style="margin:0;font-size:20px;font-weight:700">{{ deleteTitle }}</h2>
+        <p id="dl-text" style="margin:0;font-size:15px;line-height:1.45;color:#3E4654">{{ deleteText }}</p>
+        <div style="display:flex;gap:10px;margin-top:6px">
+          <button type="button" onClick="{{ onCancel }}" style="flex:1;height:48px;border-radius:14px;border:1.5px solid #D5D9E0;background:#fff;color:#14181F;font-size:16px;font-weight:600;cursor:pointer">Cancel</button>
+          <button type="button" onClick="{{ onConfirmDelete }}" style="flex:1;height:48px;border-radius:14px;border:none;background:#B3322A;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Delete</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = {
+      lectures: [
+        { id: 1, name: 'Lecture 1 · Greetings', count: 6 },
+        { id: 2, name: 'Lecture 2 · Numbers', count: 10 },
+        { id: 3, name: 'Lecture 3 · Family', count: 8 }
+      ],
+      renaming: null, draft: '', deleting: null
+    };
+  }
+  find(id) { return this.state.lectures.find((l) => l.id === id); }
+  saveRename(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    const name = s.draft.trim();
+    if (!name) return;
+    this.setState({
+      lectures: s.lectures.map((l) => (l.id === s.renaming ? Object.assign({}, l, { name }) : l)),
+      renaming: null, draft: ''
+    });
+  }
+  confirmDelete() {
+    const s = this.state;
+    this.setState({ lectures: s.lectures.filter((l) => l.id !== s.deleting), deleting: null });
+  }
+  renderVals() {
+    const s = this.state;
+    const del = s.deleting ? this.find(s.deleting) : null;
+    return {
+      rows: s.lectures.map((l) => ({
+        name: l.name,
+        sub: l.count + ' words',
+        renameLabel: 'Rename ' + l.name,
+        deleteLabel: 'Delete ' + l.name,
+        onRename: () => this.setState({ renaming: l.id, draft: l.name }),
+        onDelete: () => this.setState({ deleting: l.id })
+      })),
+      isEmpty: s.lectures.length === 0,
+      showRename: s.renaming !== null,
+      showDelete: !!del,
+      draft: s.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onSaveRename: (e) => this.saveRename(e),
+      onCancel: () => this.setState({ renaming: null, deleting: null, draft: '' }),
+      onConfirmDelete: () => this.confirmDelete(),
+      deleteTitle: del ? 'Delete “' + del.name + '”?' : '',
+      deleteText: del ? 'This also removes its ' + del.count + ' words. This cannot be undone.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

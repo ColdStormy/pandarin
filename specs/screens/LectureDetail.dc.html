@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lecture words</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{text-decoration:none;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #1F4E9E;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;background:#F2F3F5;font-family:Inter,system-ui,sans-serif;color:#14181F;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="height:72px;flex:none;display:flex;align-items:center;gap:4px;padding:0 20px 0 8px">
+    <a href="Lectures.dc.html" aria-label="Back to lectures" style="width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;flex:none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="min-width:0">
+      <h1 style="margin:0;font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Lecture 1 · Greetings</h1>
+      <div style="font-size:13px;color:#5A6371">{{ subtitle }}</div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 110px">
+    <div style="background:#fff;border:1px solid #E3E5E9;border-radius:20px;overflow:hidden">
+      <sc-for list="{{ rows }}" as="w" hint-placeholder-count="6">
+        <div style="{{ w.rowStyle }}">
+          <button type="button" aria-label="{{ w.editLabel }}" onClick="{{ w.onEdit }}" style="flex:1;min-width:0;min-height:64px;padding:8px 8px 8px 18px;border:none;background:transparent;text-align:left;display:flex;align-items:center;gap:16px;cursor:pointer;color:#14181F">
+            <span style="width:84px;flex:none;font-family:'Noto Sans SC',sans-serif;font-size:28px;font-weight:500;line-height:1.1">{{ w.hz }}</span>
+            <span style="min-width:0;display:flex;flex-direction:column;gap:1px">
+              <span style="font-size:16px;font-weight:600">{{ w.py }}</span>
+              <span style="font-size:14px;color:#5A6371;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ w.de }}</span>
+            </span>
+          </button>
+          <button type="button" aria-label="{{ w.removeLabel }}" onClick="{{ w.onRemove }}" style="width:44px;height:44px;margin-right:8px;border:none;background:transparent;border-radius:22px;color:#A12D1F;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:40px 20px;text-align:center;font-size:15px;color:#5A6371">No words in this lecture yet.</div>
+      </sc-if>
+    </div>
+  </div>
+
+  <button type="button" onClick="{{ onAdd }}" style="position:absolute;right:20px;bottom:28px;height:56px;padding:0 22px 0 18px;border:none;border-radius:28px;background:#1F4E9E;color:#fff;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 10px 24px rgba(31,78,158,.35)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Add word
+  </button>
+
+  <sc-if value="{{ showEdit }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(20,24,31,.5);display:flex;align-items:center;justify-content:center;padding:24px">
+      <form role="dialog" aria-modal="true" aria-labelledby="ed-title" onSubmit="{{ onSave }}" style="width:100%;background:#fff;border-radius:24px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px">
+        <h2 id="ed-title" style="margin:0;font-size:20px;font-weight:700">{{ modalTitle }}</h2>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ed-de" style="font-size:12px;font-weight:600;color:#5A6371">German</label>
+          <input id="ed-de" type="text" value="{{ draft.de }}" onChange="{{ onDe }}" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ed-py" style="font-size:12px;font-weight:600;color:#5A6371">Pinyin</label>
+          <input id="ed-py" type="text" value="{{ draft.py }}" onChange="{{ onPy }}" autocomplete="off" autocapitalize="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ed-hz" style="font-size:12px;font-weight:600;color:#5A6371">Hanzi</label>
+          <input id="ed-hz" type="text" value="{{ draft.hz }}" onChange="{{ onHz }}" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:18px;font-family:'Noto Sans SC',sans-serif;color:#14181F;background:#fff">
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button type="button" onClick="{{ onCancel }}" style="flex:1;height:48px;border-radius:14px;border:1.5px solid #D5D9E0;background:#fff;color:#14181F;font-size:16px;font-weight:600;cursor:pointer">Cancel</button>
+          <button type="submit" disabled="{{ cantSave }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = {
+      words: [
+        { id: 1, de: 'Hallo', py: 'nǐ hǎo', hz: '你好' },
+        { id: 2, de: 'Danke', py: 'xièxie', hz: '谢谢' },
+        { id: 3, de: 'Entschuldigung', py: 'duìbuqǐ', hz: '对不起' },
+        { id: 4, de: 'Tschüss', py: 'zàijiàn', hz: '再见' },
+        { id: 5, de: 'Gern geschehen', py: 'bú kèqi', hz: '不客气' },
+        { id: 6, de: 'Guten Morgen', py: "zǎo'ān", hz: '早安' }
+      ],
+      nextId: 7, editing: null, draft: { de: '', py: '', hz: '' }
+    };
+  }
+  setField(k, v) { this.setState({ draft: Object.assign({}, this.state.draft, { [k]: v }) }); }
+  save(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    const d = s.draft;
+    if (!d.de.trim() || !d.py.trim() || !d.hz.trim()) return;
+    const clean = { de: d.de.trim(), py: d.py.trim(), hz: d.hz.trim() };
+    if (s.editing === 'new') {
+      this.setState({ words: s.words.concat([Object.assign({ id: s.nextId }, clean)]), nextId: s.nextId + 1, editing: null });
+      return;
+    }
+    this.setState({
+      words: s.words.map((w) => (w.id === s.editing ? Object.assign({ id: w.id }, clean) : w)),
+      editing: null
+    });
+  }
+  renderVals() {
+    const s = this.state;
+    const d = s.draft;
+    const bad = !d.de.trim() || !d.py.trim() || !d.hz.trim();
+    const n = s.words.length;
+    return {
+      subtitle: n + (n === 1 ? ' word' : ' words') + ' · Tap a word to edit',
+      rows: s.words.map((w, i) => ({
+        de: w.de, py: w.py, hz: w.hz,
+        rowStyle: 'display:flex;align-items:center;' + (i > 0 ? 'border-top:1px solid #EDEEF1;' : ''),
+        editLabel: 'Edit ' + w.de,
+        removeLabel: 'Remove ' + w.de,
+        onEdit: () => this.setState({ editing: w.id, draft: { de: w.de, py: w.py, hz: w.hz } }),
+        onRemove: () => this.setState({ words: this.state.words.filter((x) => x.id !== w.id) })
+      })),
+      isEmpty: n === 0,
+      showEdit: s.editing !== null,
+      modalTitle: s.editing === 'new' ? 'Add word' : 'Edit word',
+      saveLabel: s.editing === 'new' ? 'Add' : 'Save',
+      onAdd: () => this.setState({ editing: 'new', draft: { de: '', py: '', hz: '' } }),
+      draft: d,
+      onDe: (e) => this.setField('de', e.target.value),
+      onPy: (e) => this.setField('py', e.target.value),
+      onHz: (e) => this.setField('hz', e.target.value),
+      onSave: (e) => this.save(e),
+      onCancel: () => this.setState({ editing: null }),
+      cantSave: bad,
+      saveStyle: 'flex:1;height:48px;border-radius:14px;border:none;background:#1F4E9E;color:#fff;font-size:16px;font-weight:600;cursor:' + (bad ? 'not-allowed' : 'pointer') + ';opacity:' + (bad ? 0.5 : 1)
+    };
+  }
+}
+</script>
+</body>
+</html>

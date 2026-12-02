@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New lecture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{text-decoration:none;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #1F4E9E;outline-offset:2px}
+input::placeholder{color:#6B7280}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F2F3F5;font-family:Inter,system-ui,sans-serif;color:#14181F;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="height:64px;flex:none;display:grid;grid-template-columns:48px 1fr auto;align-items:center;padding:0 12px 0 8px">
+    <a href="Lectures.dc.html" aria-label="Back to lectures" style="width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 style="margin:0 0 0 4px;font-size:20px;font-weight:700">New lecture</h1>
+    <a href="Lectures.dc.html" style="height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;color:#1F4E9E;font-size:16px;font-weight:700">Save</a>
+  </div>
+
+  <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px">
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="ln-name" style="font-size:12px;font-weight:600;color:#5A6371">Lecture name</label>
+      <input id="ln-name" type="text" value="{{ name }}" onChange="{{ onName }}" placeholder="Lecture name" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0 4px;font-size:16px;font-weight:600">{{ cardsTitle }}</h2>
+      <div style="background:#fff;border:1px solid #E3E5E9;border-radius:16px;overflow:hidden">
+        <div role="table" aria-label="Cards of this lecture" style="max-height:200px;overflow-y:auto">
+          <div role="row" style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);padding:9px 14px;background:#E9ECF0;font-size:12px;font-weight:600;color:#3E4654;letter-spacing:.04em;text-transform:uppercase;position:sticky;top:0">
+            <div role="columnheader">German</div>
+            <div role="columnheader">Pinyin</div>
+            <div role="columnheader">Hanzi</div>
+          </div>
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="2">
+            <div role="row" style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);align-items:center;padding:10px 14px;border-top:1px solid #EDEEF1">
+              <div role="cell" style="font-size:15px;font-weight:500;overflow-wrap:anywhere">{{ c.de }}</div>
+              <div role="cell" style="font-size:15px;color:#3E4654">{{ c.py }}</div>
+              <div role="cell" style="font-size:19px;font-family:'Noto Sans SC',sans-serif;font-weight:500">{{ c.hz }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noCards }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:20px;text-align:center;font-size:14px;color:#5A6371;border-top:1px solid #EDEEF1">No cards yet. Add the first one below.</div>
+        </sc-if>
+      </div>
+    </div>
+
+    <form onSubmit="{{ onAdd }}" style="background:#fff;border:1px solid #E3E5E9;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0 0 2px;font-size:16px;font-weight:600">Add a card</h2>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="ln-de" style="font-size:12px;font-weight:600;color:#5A6371">German</label>
+        <input id="ln-de" type="text" value="{{ draft.de }}" onChange="{{ onDe }}" placeholder="e.g. Hallo" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ln-py" style="font-size:12px;font-weight:600;color:#5A6371">Pinyin</label>
+          <input id="ln-py" type="text" value="{{ draft.py }}" onChange="{{ onPy }}" placeholder="e.g. nǐ hǎo" autocomplete="off" autocapitalize="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:16px;color:#14181F;background:#fff">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ln-hz" style="font-size:12px;font-weight:600;color:#5A6371">Hanzi</label>
+          <input id="ln-hz" type="text" value="{{ draft.hz }}" onChange="{{ onHz }}" placeholder="e.g. 你好" autocomplete="off" style="width:100%;height:48px;border:1.5px solid #D5D9E0;border-radius:12px;padding:0 14px;font-size:18px;font-family:'Noto Sans SC',sans-serif;color:#14181F;background:#fff">
+        </div>
+      </div>
+      <div aria-live="polite" style="min-height:18px;font-size:13px;font-weight:500;color:#A12D1F">{{ errorText }}</div>
+      <button type="submit" style="height:48px;border:none;border-radius:14px;background:#1F4E9E;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add card
+      </button>
+    </form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = {
+      name: '',
+      cards: [
+        { id: 1, de: 'Hallo', py: 'nǐ hǎo', hz: '你好' },
+        { id: 2, de: 'Danke', py: 'xièxie', hz: '谢谢' }
+      ],
+      nextId: 3, draft: { de: '', py: '', hz: '' }, error: false
+    };
+  }
+  setField(k, v) { this.setState({ draft: Object.assign({}, this.state.draft, { [k]: v }), error: false }); }
+  add(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    const d = s.draft;
+    if (!d.de.trim() || !d.py.trim() || !d.hz.trim()) { this.setState({ error: true }); return; }
+    this.setState({
+      cards: s.cards.concat([{ id: s.nextId, de: d.de.trim(), py: d.py.trim(), hz: d.hz.trim() }]),
+      nextId: s.nextId + 1, draft: { de: '', py: '', hz: '' }, error: false
+    });
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      name: s.name,
+      onName: (e) => this.setState({ name: e.target.value }),
+      cards: s.cards,
+      noCards: s.cards.length === 0,
+      cardsTitle: 'Cards · ' + s.cards.length,
+      draft: s.draft,
+      onDe: (e) => this.setField('de', e.target.value),
+      onPy: (e) => this.setField('py', e.target.value),
+      onHz: (e) => this.setField('hz', e.target.value),
+      onAdd: (e) => this.add(e),
+      errorText: s.error ? 'Fill in German, pinyin and hanzi to add a card.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>
