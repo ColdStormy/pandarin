@@ -48,9 +48,8 @@ class LectureWordsScreen extends StatelessWidget {
           body: items == null
               ? const SizedBox.shrink()
               : ListView(
-                  // Bottom space keeps the FAB off the last row.
                   padding: const EdgeInsets.fromLTRB(
-                      AppSpace.page, AppSpace.s, AppSpace.page, 110),
+                      AppSpace.page, AppSpace.s, AppSpace.page, AppSpace.fabClearance),
                   children: [
                     SurfaceCard(
                       child: items.isEmpty
@@ -84,46 +83,43 @@ class _WordRow extends StatelessWidget {
   final VoidCallback onEdit, onRemove;
 
   @override
-  Widget build(BuildContext context) => Material(
-        type: MaterialType.transparency,
-        child: Row(children: [
-          Expanded(
-            child: InkWell(
-              onTap: onEdit,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 64),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
-                  child: Row(children: [
-                    SizedBox(
-                        width: 84, child: HanziText(card.hanzi, size: 28)),
-                    const SizedBox(width: AppSpace.l),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(card.pinyin, style: AppText.sectionTitle),
-                          Text(card.german,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.bodySecondary),
-                        ],
-                      ),
+  Widget build(BuildContext context) => Row(children: [
+        Expanded(
+          child: InkWell(
+            onTap: onEdit,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
+                child: Row(children: [
+                  SizedBox(
+                      width: 84, child: HanziText(card.hanzi, size: 28)),
+                  const SizedBox(width: AppSpace.l),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(card.pinyin, style: AppText.sectionTitle),
+                        Text(card.german,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodySecondary),
+                      ],
                     ),
-                  ]),
-                ),
+                  ),
+                ]),
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Remove ${card.german}',
-            icon: const Icon(Icons.delete_outline, size: 22),
-            color: AppColors.errorText,
-            onPressed: onRemove,
-          ),
-          const SizedBox(width: AppSpace.s),
-        ]),
-      );
+        ),
+        IconButton(
+          tooltip: 'Remove ${card.german}',
+          icon: const Icon(Icons.delete_outline, size: 22),
+          color: AppColors.errorText,
+          onPressed: onRemove,
+        ),
+        const SizedBox(width: AppSpace.s),
+      ]);
 }
 
 /// Add (card == null) or edit dialog; confirm stays disabled until all three fields are filled.
@@ -154,13 +150,15 @@ class _WordDialogState extends State<_WordDialog> {
 
   void _save() => widget.onSave(_draft);
 
+  VoidCallback? get _onConfirm => _draft.isValid ? _save : null;
+
   @override
   Widget build(BuildContext context) {
     final isNew = widget.card == null;
     return AppDialog(
       title: isNew ? 'Add word' : 'Edit word',
       confirmLabel: isNew ? 'Add' : 'Save',
-      onConfirm: _draft.isValid ? _save : null,
+      onConfirm: _onConfirm,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,11 +184,7 @@ class _WordDialogState extends State<_WordDialog> {
             controller: hanzi,
             onChanged: (_) => setState(() {}),
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) {
-              if (!_draft.isValid) return;
-              _save();
-              Navigator.pop(context);
-            },
+            onSubmitted: (_) => AppDialog.confirm(context, _onConfirm),
           ),
         ],
       ),

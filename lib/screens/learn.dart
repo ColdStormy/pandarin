@@ -31,8 +31,6 @@ class LearnScreen extends StatefulWidget {
 }
 
 class _LearnScreenState extends State<LearnScreen> {
-  static const _skipDistance = 90.0;
-
   Session get session => widget.session;
   Direction get direction => session.direction;
 
@@ -42,8 +40,6 @@ class _LearnScreenState extends State<LearnScreen> {
 
   String? lastAttempt;
   bool hintShown = false;
-  double dragX = 0;
-  bool dragging = false;
   int leaving = 0; // -1 / 1 while the card flies out, else 0
   int shake = 0;
 
@@ -73,7 +69,7 @@ class _LearnScreenState extends State<LearnScreen> {
   bool get _canSkip =>
       !session.finished &&
       !session.answered &&
-      session.total - session.done > 1 &&
+      session.remaining > 1 &&
       leaving == 0;
 
   void _resetCard() {
@@ -81,8 +77,6 @@ class _LearnScreenState extends State<LearnScreen> {
       controller.clear();
       lastAttempt = null;
       hintShown = false;
-      dragX = 0;
-      dragging = false;
       leaving = 0;
     });
     if (!session.finished) focus.requestFocus();
@@ -95,20 +89,10 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   void _skip(int dir) {
-    if (!_canSkip) {
-      setState(() {
-        dragX = 0;
-        dragging = false;
-      });
-      return;
-    }
-    setState(() {
-      leaving = dir;
-      dragging = false;
-      dragX = dir * 480.0;
-    });
+    if (!_canSkip) return;
+    setState(() => leaving = dir);
     _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 230), () {
+    _timer = Timer(SwipeCard.duration, () {
       session.skip();
       _resetCard();
     });
@@ -167,13 +151,8 @@ class _LearnScreenState extends State<LearnScreen> {
             : 'Check',
         _Phase.correct => 'Correct',
         _Phase.revealed =>
-          session.total - session.done == 0 ? 'Finish' : 'Next card',
+          session.remaining == 0 ? 'Finish' : 'Next card',
       };
-
-  /// Latin text is Inter, hanzi is Noto Sans SC.
-  TextStyle _valueStyle(Lang l, double size, FontWeight weight) => l == Lang.hanzi
-      ? AppText.hanzi(size, weight: weight)
-      : AppText.inter(size, weight);
 
   @override
   Widget build(BuildContext context) {
@@ -224,64 +203,16 @@ class _LearnScreenState extends State<LearnScreen> {
   // ---- Card ----------------------------------------------------------------
 
   Widget _card() {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final duration = dragging || reduced
-        ? Duration.zero
-        : const Duration(milliseconds: 230);
     final phase = _phase;
-    final opacity = leaving != 0
-        ? 0.0
-        : math.max(0.5, 1 - dragX.abs() / 700);
-
-    return GestureDetector(
-      onHorizontalDragStart:
-          _canSkip ? (_) => setState(() => dragging = true) : null,
-      onHorizontalDragUpdate: (d) {
-        if (dragging) setState(() => dragX += d.delta.dx);
-      },
-      onHorizontalDragEnd: (_) {
-        if (!dragging) return;
-        if (dragX.abs() > _skipDistance) {
-          _skip(dragX > 0 ? 1 : -1);
-        } else {
-          setState(() {
-            dragX = 0;
-            dragging = false;
-          });
-        }
-      },
-      onHorizontalDragCancel: () {
-        if (dragging) {
-          setState(() {
-            dragX = 0;
-            dragging = false;
-          });
-        }
-      },
-      child: AnimatedOpacity(
-        opacity: opacity,
-        duration: duration,
-        child: AnimatedContainer(
-          key: const Key('card'),
-          duration: duration,
-          curve: Curves.ease,
-          transformAlignment: Alignment.center,
-          transform: Matrix4.translationValues(dragX, 0, 0)
-            ..rotateZ(dragX / 22 * math.pi / 180),
-          padding: const EdgeInsets.all(AppSpace.xxl),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(AppRadius.learnCard),
-            boxShadow: const [AppShadow.learnCard],
-          ),
-          child: Stack(children: [
-            session.finished ? _finished() : _active(phase),
-            if (phase == _Phase.correct && !reduced)
-              Positioned.fill(child: Burst(key: ValueKey(session.current!.id))),
-          ]),
-        ),
-      ),
+    return SwipeCard(
+      enabled: _canSkip,
+      leaving: leaving,
+      onSwipe: _skip,
+      child: Stack(children: [
+        session.finished ? _finished() : _active(phase),
+        if (phase == _Phase.correct && !MediaQuery.disableAnimationsOf(context))
+          Positioned.fill(child: Burst(key: ValueKey(session.current!.id))),
+      ]),
     );
   }
 
@@ -368,7 +299,7 @@ class _LearnScreenState extends State<LearnScreen> {
         const SizedBox(height: 2),
         Text(field(card, direction.hint),
             textAlign: TextAlign.center,
-            style: _valueStyle(direction.hint, 24, FontWeight.w500)),
+            style: AppText.forLang(direction.hint, 24, FontWeight.w500)),
       ]);
     }
     if (phase == _Phase.input || phase == _Phase.wrong) {
@@ -420,12 +351,12 @@ class _LearnScreenState extends State<LearnScreen> {
       readOnly: phase == _Phase.correct || phase == _Phase.revealed,
       textAlign: TextAlign.center,
       textInputAction: TextInputAction.done,
-      style: _valueStyle(direction.to, 24, FontWeight.w500),
+      style: AppText.forLang(direction.to, 24, FontWeight.w500),
       onChanged: (_) => setState(() {}),
       onEditingComplete: _submit,
       decoration: InputDecoration(
         hintText: 'Type the ${direction.to.label}…',
-        hintStyle: _valueStyle(direction.to, 24, FontWeight.w400)
+        hintStyle: AppText.forLang(direction.to, 24, FontWeight.w400)
             .copyWith(color: AppColors.placeholder),
         fillColor: fill,
         constraints: const BoxConstraints(minHeight: 64),
@@ -456,7 +387,7 @@ class _LearnScreenState extends State<LearnScreen> {
             const SizedBox(height: 2),
             Text(field(card, direction.to),
                 textAlign: TextAlign.center,
-                style: _valueStyle(direction.to, 28, FontWeight.w700)),
+                style: AppText.forLang(direction.to, 28, FontWeight.w700)),
           ]),
         _Phase.correct => Text('Correct!',
             style: AppText.inter(20, FontWeight.w700, color: AppColors.successText)),

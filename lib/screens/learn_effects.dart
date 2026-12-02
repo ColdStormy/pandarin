@@ -161,3 +161,91 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
         child: widget.child,
       );
 }
+
+/// The learning card: can be dragged sideways while [enabled]; dragging past
+/// [threshold] calls [onSwipe] with -1 (left) or 1 (right). While [leaving]
+/// is -1 or 1 the card flies out to that side and fades; when it is back to 0
+/// the card returns to the middle.
+class SwipeCard extends StatefulWidget {
+  const SwipeCard({
+    super.key,
+    required this.enabled,
+    required this.leaving,
+    required this.onSwipe,
+    required this.child,
+  });
+
+  static const threshold = 90.0;
+  static const duration = Duration(milliseconds: 230);
+
+  final bool enabled;
+  final int leaving;
+  final ValueChanged<int> onSwipe;
+  final Widget child;
+
+  @override
+  State<SwipeCard> createState() => _SwipeCardState();
+}
+
+class _SwipeCardState extends State<SwipeCard> {
+  double dragX = 0;
+  bool dragging = false;
+
+  @override
+  void didUpdateWidget(SwipeCard old) {
+    super.didUpdateWidget(old);
+    if (widget.leaving == 0 && old.leaving != 0) dragX = 0;
+  }
+
+  void _settle() => setState(() {
+        dragX = 0;
+        dragging = false;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final duration = dragging || reduced ? Duration.zero : SwipeCard.duration;
+    final dx = widget.leaving != 0 ? widget.leaving * 480.0 : dragX;
+    final opacity = widget.leaving != 0 ? 0.0 : max(0.5, 1 - dragX.abs() / 700);
+
+    return GestureDetector(
+      onHorizontalDragStart:
+          widget.enabled ? (_) => setState(() => dragging = true) : null,
+      onHorizontalDragUpdate: (d) {
+        if (dragging) setState(() => dragX += d.delta.dx);
+      },
+      onHorizontalDragEnd: (_) {
+        if (!dragging) return;
+        if (dragX.abs() > SwipeCard.threshold && widget.enabled) {
+          setState(() => dragging = false);
+          widget.onSwipe(dragX > 0 ? 1 : -1);
+        } else {
+          _settle();
+        }
+      },
+      onHorizontalDragCancel: () {
+        if (dragging) _settle();
+      },
+      child: AnimatedOpacity(
+        opacity: opacity,
+        duration: duration,
+        child: AnimatedContainer(
+          key: const Key('card'),
+          duration: duration,
+          curve: Curves.ease,
+          transformAlignment: Alignment.center,
+          transform: Matrix4.translationValues(dx, 0, 0)..rotateZ(dx / 22 * pi / 180),
+          padding: const EdgeInsets.all(AppSpace.xxl),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.learnCard),
+            boxShadow: const [AppShadow.learnCard],
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}

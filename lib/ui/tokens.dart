@@ -41,6 +41,9 @@ abstract final class AppSpace {
 
   /// Horizontal padding of page content.
   static const double page = 16;
+
+  /// Bottom padding of a list that keeps the FAB off the last row.
+  static const double fabClearance = 110;
 }
 
 abstract final class AppRadius {

@@ -73,40 +73,37 @@ class _NavTile extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         child: SurfaceCard(
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 76),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.l, vertical: AppSpace.s14),
-                  child: Row(children: [
-                    Container(
-                      width: AppSize.touch,
-                      height: AppSize.touch,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryTint,
-                        borderRadius: BorderRadius.circular(AppRadius.button),
-                      ),
-                      child: Icon(icon, size: 24, color: AppColors.primary),
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 76),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.l, vertical: AppSpace.s14),
+                child: Row(children: [
+                  Container(
+                    width: AppSize.touch,
+                    height: AppSize.touch,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(AppRadius.button),
                     ),
-                    const SizedBox(width: AppSpace.s14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title,
-                              style: AppText.buttonLarge),
-                          const SizedBox(height: 2),
-                          Text(subtitle, style: AppText.bodySecondary),
-                        ],
-                      ),
+                    child: Icon(icon, size: 24, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: AppSpace.s14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title,
+                            style: AppText.buttonLarge),
+                        const SizedBox(height: 2),
+                        Text(subtitle, style: AppText.bodySecondary),
+                      ],
                     ),
-                    const Icon(Icons.chevron_right, size: 22, color: AppColors.muted),
-                  ]),
-                ),
+                  ),
+                  const Icon(Icons.chevron_right, size: 22, color: AppColors.muted),
+                ]),
               ),
             ),
           ),

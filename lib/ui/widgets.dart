@@ -25,6 +25,7 @@ String countLabel(int n, String noun) => n == 1 ? '1 $noun' : '$n ${noun}s';
 // ---- Layout -------------------------------------------------------------
 
 /// White card with a 1 px border; the basic surface of every screen.
+/// Ink of tappable children (InkWell, ListTile) shows on it.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
@@ -46,7 +47,7 @@ class SurfaceCard extends StatelessWidget {
           border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: child,
+        child: Material(type: MaterialType.transparency, child: child),
       );
 }
 
@@ -234,6 +235,14 @@ class AppDialog extends StatelessWidget {
   final VoidCallback? onConfirm;
   final bool destructive;
 
+  /// Runs [onConfirm] and closes the dialog, like the confirm button; does
+  /// nothing when [onConfirm] is null. For submitting from a text field.
+  static void confirm(BuildContext context, VoidCallback? onConfirm) {
+    if (onConfirm == null) return;
+    onConfirm();
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) => Dialog(
         child: SingleChildScrollView(
@@ -259,12 +268,8 @@ class AppDialog extends StatelessWidget {
                 Expanded(
                   child: FilledButton(
                     style: destructive ? AppButtons.destructive : null,
-                    onPressed: onConfirm == null
-                        ? null
-                        : () {
-                            onConfirm!();
-                            Navigator.pop(context);
-                          },
+                    onPressed:
+                        onConfirm == null ? null : () => confirm(context, onConfirm),
                     child: Text(confirmLabel),
                   ),
                 ),

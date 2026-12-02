@@ -37,9 +37,8 @@ class LecturesScreen extends StatelessWidget {
                 'No lectures yet. Create the first one with the button below.');
           }
           return ListView.separated(
-            // Bottom space keeps the FAB off the last row.
             padding: const EdgeInsets.fromLTRB(
-                AppSpace.page, AppSpace.s, AppSpace.page, 110),
+                AppSpace.page, AppSpace.s, AppSpace.page, AppSpace.fabClearance),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s10),
             itemBuilder: (context, i) {
@@ -95,46 +94,43 @@ class _LectureRow extends StatelessWidget {
     final subtitle = countLabel(info.cardCount, 'word');
 
     return SurfaceCard(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Row(children: [
-          Expanded(
-            child: InkWell(
-              onTap: onOpen,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, AppSpace.s, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.buttonLarge),
-                    const SizedBox(height: 3),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.bodySecondary),
-                  ],
-                ),
+      child: Row(children: [
+        Expanded(
+          child: InkWell(
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, AppSpace.s, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.buttonLarge),
+                  const SizedBox(height: 3),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.bodySecondary),
+                ],
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Rename $name',
-            icon: const Icon(Icons.edit_outlined, size: 22),
-            color: AppColors.textSecondary,
-            onPressed: onRename,
-          ),
-          IconButton(
-            tooltip: 'Delete $name',
-            icon: const Icon(Icons.delete_outline, size: 22),
-            color: AppColors.errorText,
-            onPressed: onDelete,
-          ),
-          const SizedBox(width: 6),
-        ]),
-      ),
+        ),
+        IconButton(
+          tooltip: 'Rename $name',
+          icon: const Icon(Icons.edit_outlined, size: 22),
+          color: AppColors.textSecondary,
+          onPressed: onRename,
+        ),
+        IconButton(
+          tooltip: 'Delete $name',
+          icon: const Icon(Icons.delete_outline, size: 22),
+          color: AppColors.errorText,
+          onPressed: onDelete,
+        ),
+        const SizedBox(width: 6),
+      ]),
     );
   }
 }
@@ -163,21 +159,19 @@ class _RenameDialogState extends State<_RenameDialog> {
 
   void _save() => widget.onSave(_name);
 
+  VoidCallback? get _onConfirm => _name.isEmpty ? null : _save;
+
   @override
   Widget build(BuildContext context) => AppDialog(
         title: 'Rename lecture',
         confirmLabel: 'Save',
-        onConfirm: _name.isEmpty ? null : _save,
+        onConfirm: _onConfirm,
         content: LabeledField(
           label: 'Lecture name',
           controller: controller,
           autofocus: true,
           onChanged: (_) => setState(() {}),
-          onSubmitted: (_) {
-            if (_name.isEmpty) return;
-            _save();
-            Navigator.pop(context);
-          },
+          onSubmitted: (_) => AppDialog.confirm(context, _onConfirm),
         ),
       );
 }

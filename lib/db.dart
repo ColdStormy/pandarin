@@ -81,12 +81,10 @@ class AppDb extends _$AppDb {
 
   /// Creates the lecture and its cards in one transaction; returns the lecture id.
   Future<int> createLecture(String name, List<CardDraft> drafts) {
-    name = name.trim();
-    if (name.isEmpty) throw ArgumentError('Lecture name is required');
+    name = _requireName(name);
     return transaction(() async {
       final id = await into(lectures).insert(LecturesCompanion.insert(name: name));
-      await batch((b) =>
-          b.insertAll(cards, [for (final d in drafts) d.toCompanion(id)]));
+      await _insertCards(id, drafts);
       return id;
     });
   }
@@ -105,26 +103,24 @@ class AppDb extends _$AppDb {
         return;
       }
       await (delete(cards)..where((c) => c.lectureId.equals(existing.id))).go();
-      await batch((b) => b.insertAll(
-          cards, [for (final d in drafts) d.toCompanion(existing.id)]));
+      await _insertCards(existing.id, drafts);
     });
   }
 
-  Future<void> renameLecture(int id, String name) {
-    name = name.trim();
-    if (name.isEmpty) throw ArgumentError('Lecture name is required');
-    return (update(lectures)..where((l) => l.id.equals(id)))
-        .write(LecturesCompanion(name: Value(name)));
-  }
+  Future<List<Lecture>> lecturesByIds(Set<int> ids) => (select(lectures)
+        ..where((l) => l.id.isIn(ids))
+        ..orderBy([(l) => OrderingTerm.asc(l.id)]))
+      .get();
+
+  Future<void> renameLecture(int id, String name) =>
+      (update(lectures)..where((l) => l.id.equals(id)))
+          .write(LecturesCompanion(name: Value(_requireName(name))));
 
   /// Also removes the lecture's cards (cascade).
   Future<void> deleteLecture(int id) =>
       (delete(lectures)..where((l) => l.id.equals(id))).go();
 
-  Stream<List<VocabCard>> watchCards(int lectureId) => (select(cards)
-        ..where((c) => c.lectureId.equals(lectureId))
-        ..orderBy([(c) => OrderingTerm.asc(c.id)]))
-      .watch();
+  Stream<List<VocabCard>> watchCards(int lectureId) => _cards(lectureId).watch();
 
   /// Inserts a new card, or updates the card with [id].
   Future<void> saveCard(int lectureId, CardDraft d, {int? id}) =>
@@ -134,11 +130,20 @@ class AppDb extends _$AppDb {
       (delete(cards)..where((c) => c.id.equals(id))).go();
 
   /// Cards of one lecture, or of all lectures when [lectureId] is null.
-  Future<List<VocabCard>> cardsFor(int? lectureId) => (select(cards)
+  Future<List<VocabCard>> cardsFor(int? lectureId) => _cards(lectureId).get();
+
+  SimpleSelectStatement<$CardsTable, VocabCard> _cards(int? lectureId) =>
+      select(cards)
         ..where((c) =>
             lectureId == null ? const Constant(true) : c.lectureId.equals(lectureId))
-        ..orderBy([(c) => OrderingTerm.asc(c.id)]))
-      .get();
-}
+        ..orderBy([(c) => OrderingTerm.asc(c.id)]);
 
-final db = AppDb();
+  Future<void> _insertCards(int lectureId, List<CardDraft> drafts) => batch((b) =>
+      b.insertAll(cards, [for (final d in drafts) d.toCompanion(lectureId)]));
+
+  static String _requireName(String name) {
+    name = name.trim();
+    if (name.isEmpty) throw ArgumentError('Lecture name is required');
+    return name;
+  }
+}

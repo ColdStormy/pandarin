@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../session.dart';
 import 'tokens.dart';
 
 /// Fonts: Inter for UI, Noto Sans SC / Noto Serif SC for Simplified hanzi.
@@ -64,6 +65,10 @@ abstract final class AppText {
       _style(serif ? 'Noto Serif SC' : 'Noto Sans SC', size,
           serif ? FontWeight.w600 : weight,
           color: color, letterSpacing: letterSpacing, locale: zhHans);
+
+  /// Text in language [l]: hanzi in Noto Sans SC, Latin in Inter.
+  static TextStyle forLang(Lang l, double size, FontWeight weight) =>
+      l == Lang.hanzi ? hanzi(size, weight: weight) : inter(size, weight);
 }
 
 /// Extra button looks on top of the themed defaults.

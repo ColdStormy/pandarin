@@ -6,13 +6,25 @@ import 'package:flutter/material.dart';
 
 import 'csv_io.dart';
 import 'db.dart';
+import 'ui/widgets.dart';
 
 void _say(BuildContext context, String text) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(text)));
 
+/// Imports one CSV file as the lecture named like the file (without `.csv`),
+/// replacing that lecture's cards if it exists. Returns the number of skipped
+/// rows; throws [FormatException] if no row is valid.
+Future<int> importLectureFile(AppDb db, String fileName, String text) async {
+  final r = parseLectureCsv(text);
+  if (r.cards.isEmpty) throw const FormatException('no valid rows');
+  await db.importLecture(
+      fileName.replaceFirst(RegExp(r'\.csv$', caseSensitive: false), ''), r.cards);
+  return r.skipped;
+}
+
 /// Lets the user pick CSV files; each one becomes (or replaces) a lecture
 /// named like the file.
-Future<void> importLectures(BuildContext context) async {
+Future<void> importLectures(BuildContext context, AppDb db) async {
   final files = await FilePicker.pickFiles(
       type: FileType.custom, allowedExtensions: ['csv']);
   if (files.isEmpty) return;
@@ -21,13 +33,9 @@ Future<void> importLectures(BuildContext context) async {
   final failed = <String>[];
   for (final f in files) {
     try {
-      final r = parseLectureCsv(utf8.decode(await f.readAsBytes()));
-      if (r.cards.isEmpty) throw const FormatException('no valid rows');
-      await db.importLecture(
-          f.name.replaceFirst(RegExp(r'\.csv$', caseSensitive: false), ''),
-          r.cards);
+      skippedRows +=
+          await importLectureFile(db, f.name, utf8.decode(await f.readAsBytes()));
       imported++;
-      skippedRows += r.skipped;
     } catch (_) {
       failed.add(f.name);
     }
@@ -36,7 +44,7 @@ Future<void> importLectures(BuildContext context) async {
   _say(
       context,
       [
-        'Imported ${imported == 1 ? '1 lecture' : '$imported lectures'}',
+        'Imported ${countLabel(imported, 'lecture')}',
         if (skippedRows > 0) '$skippedRows invalid rows skipped',
         if (failed.isNotEmpty) 'failed: ${failed.join(', ')}',
       ].join(' · '));
@@ -44,12 +52,9 @@ Future<void> importLectures(BuildContext context) async {
 
 /// Writes the chosen lectures as CSV files. Returns false if the user
 /// cancelled or it failed, true when everything was written.
-Future<bool> exportLectures(BuildContext context, Set<int> ids) async {
+Future<bool> exportLectures(BuildContext context, AppDb db, Set<int> ids) async {
   try {
-    final lectures = [
-      for (final i in await db.watchLectures().first)
-        if (ids.contains(i.lecture.id)) i.lecture,
-    ];
+    final lectures = await db.lecturesByIds(ids);
     // On Android the picked folder is a content:// URI that dart:io cannot
     // write to, so there each file goes through the system save dialog.
     final dir = Platform.isAndroid ? null : await FilePicker.pickDirectory();
@@ -71,7 +76,7 @@ Future<bool> exportLectures(BuildContext context, Set<int> ids) async {
     }
     if (context.mounted) {
       _say(context,
-          'Exported ${lectures.length == 1 ? '1 lecture' : '${lectures.length} lectures'}'
+          'Exported ${countLabel(lectures.length, 'lecture')}'
           '${dir == null ? '' : ' to ${dir.toFilePath()}'}');
     }
     return true;
