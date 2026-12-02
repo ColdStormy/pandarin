@@ -1,6 +1,6 @@
-import 'package:chinese_vocab/db.dart';
-import 'package:chinese_vocab/screens/lectures_export.dart';
-import 'package:chinese_vocab/ui/theme.dart';
+import 'package:pandarin/db.dart';
+import 'package:pandarin/screens/lectures_export.dart';
+import 'package:pandarin/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-# Chinese Learnapp – UI handover
+# Pandarin – UI handover
 
 A mobile app for learning Chinese vocabulary and characters. It is built for one person (my girlfriend) as a hands-on alternative to reading from self-written cards.
 

@@ -43,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         titleSpacing: AppSpace.xl,
-        title: Text('Chinese Learnapp',
+        title: Text('Pandarin',
             style: AppText.pageTitle.copyWith(fontSize: 17, letterSpacing: -0.17)),
         actions: [
           IconButton(

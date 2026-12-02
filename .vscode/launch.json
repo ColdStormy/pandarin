@@ -15,6 +15,14 @@
       "program": "${workspaceFolder}/lib/main.dart",
       "cwd": "${workspaceFolder}",
       "deviceId": "linux"
+    },
+    {
+      "name": "Flutter: main.dart (Windows desktop)",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "windows"
     }
   ]
 }

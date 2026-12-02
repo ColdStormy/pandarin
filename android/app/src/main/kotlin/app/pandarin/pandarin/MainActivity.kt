@@ -1,4 +1,4 @@
-package app.chinesevocab.chinese_vocab
+package app.pandarin.pandarin
 
 import io.flutter.embedding.android.FlutterActivity
 

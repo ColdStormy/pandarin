@@ -1,5 +1,5 @@
-import 'package:chinese_vocab/csv_io.dart';
-import 'package:chinese_vocab/db.dart';
+import 'package:pandarin/csv_io.dart';
+import 'package:pandarin/db.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 VocabCard card(String hz, String py, String de) =>

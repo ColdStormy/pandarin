@@ -1,5 +1,5 @@
-import 'package:chinese_vocab/screens/lecture_new.dart';
-import 'package:chinese_vocab/ui/theme.dart';
+import 'package:pandarin/screens/lecture_new.dart';
+import 'package:pandarin/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

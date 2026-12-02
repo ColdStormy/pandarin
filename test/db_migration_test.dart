@@ -1,4 +1,4 @@
-import 'package:chinese_vocab/db.dart';
+import 'package:pandarin/db.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

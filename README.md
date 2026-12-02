@@ -1,6 +1,6 @@
-# chinese_vocab
+# Pandarin
 
-Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android).
+Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android + Windows).
 
 - Create cards (Han, Pinyin, Deutsch).
 - Drill in three directions: Han → Pinyin/Deutsch, Deutsch → Pinyin/Han, Pinyin → Deutsch.
@@ -16,6 +16,9 @@ Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android).
 dart run build_runner build   # after changing lib/db.dart
 flutter test
 flutter run -d linux
+flutter run -d windows        # or: flutter build windows
 ```
+
+Windows builds need Visual Studio with the "Desktop development with C++" workload.
 
 Android builds need a JDK ≤ 25 (e.g. `JAVA_HOME=/opt/android-studio/jbr`) and `ANDROID_HOME=~/Android/Sdk`.
