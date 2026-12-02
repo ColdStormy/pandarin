@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Keep in sync with .metadata (Flutter 3.47.9 = Dart 3.13.7) and pubspec.lock.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter analyze
+
+      # lib/db.g.dart is committed: fail if it no longer matches lib/db.dart.
+      - name: Generated Drift code is up to date
+        run: |
+          dart run build_runner build
+          git diff --exit-code lib/db.g.dart
+
+      - run: flutter test
