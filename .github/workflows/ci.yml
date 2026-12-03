@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Keep in sync with .metadata (Flutter 3.47.9 = Dart 3.13.7) and pubspec.lock.
       - uses: subosito/flutter-action@v2
