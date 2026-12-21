@@ -29,9 +29,12 @@ void main() {
     expect(first.length, 4);
     expect({for (final l in first) ...l.$3}, {0, 50, 80, 90, 100});
 
-    final toLearn =
-        await db.cardsFor(null, Direction(Lang.hanzi, Lang.german));
-    expect(toLearn.length, lessThan((await db.cardsFor(null)).length));
+    // Memory has an effect: some cards are memorised, so they come last.
+    final dir = Direction(Lang.hanzi, Lang.german);
+    final all = await db.cardsFor(null);
+    final picked = await db.pickCards(null, dir, 20, memory: true);
+    expect(picked, hasLength(20));
+    expect(all.length, greaterThan(20));
 
     await db.setThreshold(10);
     await seedDemo(db, files);

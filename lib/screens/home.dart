@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../db.dart';
@@ -6,20 +8,25 @@ import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../ui/widgets.dart';
 
-/// Start screen: pick a direction and a deck, then start a session.
+/// Start screen: pick a direction and the cards, then start a session.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.lectures,
     required this.loadCards,
+    required this.onChooseDeck,
     required this.onStart,
     required this.onOpenSettings,
   });
 
   final Stream<List<LectureInfo>> lectures;
-  /// With a direction, cards memorised in it are left out.
-  final Future<List<VocabCard>> Function(int? lectureId, Direction? hideMemorised)
-      loadCards;
+  /// Picks the cards of a session.
+  final Future<List<VocabCard>> Function(
+      Set<int>? lectureIds, Direction direction, int count,
+      {required bool memory}) loadCards;
+
+  /// Lets the user change the selection; null keeps it.
+  final Future<DeckSelection?> Function(DeckSelection current) onChooseDeck;
   final ValueChanged<Session> onStart;
   final VoidCallback onOpenSettings;
 
@@ -30,23 +37,22 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Direction direction = Direction(Lang.hanzi, Lang.german);
 
-  /// Selected lecture; null means all lectures.
-  int? lectureId;
+  DeckSelection deck = (lectureIds: null, count: 20);
 
-  /// Whether sessions skip memorised cards.
+  /// Whether sessions ask unknown cards before memorised ones.
   bool memory = false;
 
-  Future<void> _start(int? id, String deckName) async {
-    final cards = await widget.loadCards(id, memory ? direction : null);
-    if (!mounted) return;
-    if (cards.isEmpty) {
-      if (memory) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('All cards are memorised for this direction.')));
-      }
-      return;
-    }
-    widget.onStart(Session(direction, id, deckName, cards));
+  Future<void> _start(Set<int>? ids, String deckName) async {
+    final cards =
+        await widget.loadCards(ids, direction, deck.count, memory: memory);
+    if (cards.isEmpty || !mounted) return;
+    widget.onStart(Session(direction, deckName, cards));
+  }
+
+  Future<void> _chooseDeck(Set<int>? ids) async {
+    final picked =
+        await widget.onChooseDeck((lectureIds: ids, count: deck.count));
+    if (picked != null && mounted) setState(() => deck = picked);
   }
 
   @override
@@ -72,13 +78,22 @@ class _HomeScreenState extends State<HomeScreen> {
           stream: widget.lectures,
           builder: (context, snap) {
             final lectures = snap.data ?? const <LectureInfo>[];
-            // A lecture deleted elsewhere falls back to "all lectures".
-            final selected =
-                lectures.where((l) => l.lecture.id == lectureId).firstOrNull;
-            final id = selected?.lecture.id;
-            final deckName = selected?.lecture.name ?? 'All lectures';
-            final count = selected?.cardCount ??
-                lectures.fold<int>(0, (sum, l) => sum + l.cardCount);
+            // Deleted lectures drop out; with none left it is "all" again.
+            var chosen = [
+              for (final l in lectures)
+                if (deck.lectureIds?.contains(l.lecture.id) ?? true) l,
+            ];
+            if (chosen.isEmpty) chosen = lectures;
+            final all = chosen.length == lectures.length;
+            final ids =
+                all ? null : {for (final l in chosen) l.lecture.id};
+            final deckName = chosen.length == 1
+                ? chosen.single.lecture.name
+                : all
+                    ? 'All lectures'
+                    : countLabel(chosen.length, 'lecture');
+            final count = min(
+                deck.count, chosen.fold<int>(0, (sum, l) => sum + l.cardCount));
 
             return CustomScrollView(slivers: [
               SliverFillRemaining(
@@ -87,13 +102,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Center(
                       child: _StartButton(
-                          onPressed: count == 0 ? null : () => _start(id, deckName)),
+                          onPressed: count == 0 ? null : () => _start(ids, deckName)),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                         AppSpace.page, 0, AppSpace.page, AppSpace.xxl),
-                    child: _setupCard(lectures, id, count),
+                    child: _setupCard(chosen, ids, count),
                   ),
                 ]),
               ),
@@ -104,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _setupCard(List<LectureInfo> lectures, int? id, int count) {
+  Widget _setupCard(List<LectureInfo> chosen, Set<int>? ids, int count) {
     const gap = SizedBox(height: AppSpace.m);
     return SurfaceCard(
       radius: AppRadius.cardLarge,
@@ -135,45 +150,32 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Divider(height: 1),
           ),
           gap,
-          Text('Lecture deck', style: AppText.label),
-          const SizedBox(height: AppSpace.s6),
-          InputDecorator(
-            decoration: const InputDecoration(
-                contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s14)),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int?>(
-                value: id,
-                isExpanded: true,
-                style: AppText.input,
-                borderRadius: BorderRadius.circular(AppRadius.input),
-                icon: const Icon(Icons.expand_more, color: AppColors.muted),
-                items: [
-                  for (final l in lectures)
-                    DropdownMenuItem<int?>(
-                      value: l.lecture.id,
-                      child: Text(l.lecture.name,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  const DropdownMenuItem<int?>(
-                      value: null, child: Text('All lectures')),
-                ],
-                onChanged: (v) => setState(() => lectureId = v),
+          SurfaceCard(
+            radius: AppRadius.input,
+            child: ListTile(
+              onTap: () => _chooseDeck(ids),
+              title: Text(
+                  '${countLabel(count, 'card')} from '
+                  '${countLabel(chosen.length, 'lecture')}',
+                  style: AppText.buttonLarge),
+              subtitle: Text(
+                count == 0
+                    ? 'No cards yet. Add some under Settings → Organize lectures.'
+                    : chosen.map((l) => l.lecture.name).join(', '),
+                maxLines: count == 0 ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.caption,
               ),
+              trailing:
+                  const Icon(Icons.chevron_right, color: AppColors.muted),
             ),
-          ),
-          const SizedBox(height: AppSpace.s6),
-          Text(
-            count == 0
-                ? 'No cards yet. Add some under Settings → Organize lectures.'
-                : countLabel(count, 'card'),
-            style: AppText.caption,
           ),
           gap,
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text('Memory', style: AppText.label),
             subtitle:
-                Text('Skip words you already know', style: AppText.caption),
+                Text("Ask words you don't know first", style: AppText.caption),
             value: memory,
             onChanged: (v) => setState(() => memory = v),
           ),

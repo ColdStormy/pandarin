@@ -17,19 +17,22 @@ final lectures = [lecture(1, 'Lecture A', 2), lecture(2, 'Lecture B', 1)];
 
 class Harness {
   final started = <Session>[];
-  final requested = <int?>[];
-  final hidden = <Direction?>[];
-  var cards = [card(1), card(2)];
+  final requested = <(Set<int>?, Lang, int, bool)>[];
+  final offered = <DeckSelection>[];
+  DeckSelection? choice;
   var settingsOpened = 0;
 
   Widget app(Stream<List<LectureInfo>> stream) => MaterialApp(
         theme: buildTheme(),
         home: HomeScreen(
           lectures: stream,
-          loadCards: (id, hideMemorised) async {
-            requested.add(id);
-            hidden.add(hideMemorised);
-            return cards;
+          loadCards: (ids, direction, count, {required memory}) async {
+            requested.add((ids, direction.to, count, memory));
+            return [card(1), card(2)];
+          },
+          onChooseDeck: (current) async {
+            offered.add(current);
+            return choice;
           },
           onStart: started.add,
           onOpenSettings: () => settingsOpened++,
@@ -48,10 +51,15 @@ Future<Harness> pumpHome(WidgetTester t,
   return h;
 }
 
-Future<void> pickDeck(WidgetTester t, String name) async {
-  await t.tap(find.byType(DropdownButton<int?>));
+Future<void> choose(WidgetTester t, Harness h, DeckSelection choice) async {
+  h.choice = choice;
+  await t.tap(find.byType(ListTile).first);
   await t.pumpAndSettle();
-  await t.tap(find.text(name).last);
+}
+
+Future<void> start(WidgetTester t) async {
+  await t.ensureVisible(find.text('Start learning'));
+  await t.tap(find.text('Start learning'));
   await t.pumpAndSettle();
 }
 
@@ -62,8 +70,8 @@ void main() {
     final sem = t.ensureSemantics();
     await pumpHome(t);
     expect(find.bySemanticsLabel('Direction: Hanzi to German'), findsOneWidget);
-    expect(find.text('All lectures').hitTestable(), findsOneWidget);
-    expect(find.text('3 cards'), findsOneWidget);
+    expect(find.text('3 cards from 2 lectures'), findsOneWidget);
+    expect(find.text('Lecture A, Lecture B'), findsOneWidget);
     sem.dispose();
   });
 
@@ -82,54 +90,42 @@ void main() {
     sem.dispose();
   });
 
-  testWidgets('deck dropdown updates the count, incl. "All lectures"', (t) async {
-    await pumpHome(t);
-    await pickDeck(t, 'Lecture B');
-    expect(find.text('1 card'), findsOneWidget);
-    await pickDeck(t, 'All lectures');
-    expect(find.text('3 cards'), findsOneWidget);
+  testWidgets('the summary follows the chosen selection', (t) async {
+    final h = await pumpHome(t);
+    await choose(t, h, (lectureIds: {2}, count: 20));
+    expect(h.offered.single, (lectureIds: null, count: 20));
+    expect(find.text('1 card from 1 lecture'), findsOneWidget);
+    await choose(t, h, (lectureIds: null, count: 2));
+    expect(find.text('2 cards from 2 lectures'), findsOneWidget);
   });
 
-  testWidgets('start builds a session from the chosen settings', (t) async {
+  testWidgets('start loads cards for the chosen settings', (t) async {
     final h = await pumpHome(t);
     await t.tap(find.byKey(const ValueKey('to-pinyin')));
-    await pickDeck(t, 'Lecture A');
-    await t.tap(find.text('Start learning'));
-    await t.pumpAndSettle();
+    await choose(t, h, (lectureIds: {1}, count: 5));
+    await start(t);
 
-    expect(h.requested, [1]);
+    final (ids, to, count, memory) = h.requested.single;
+    expect((ids, to, count, memory), (ids, Lang.pinyin, 5, false));
+    expect(ids, {1});
     final s = h.started.single;
     expect((s.direction.from, s.direction.to), (Lang.hanzi, Lang.pinyin));
-    expect((s.lectureId, s.deckName), (1, 'Lecture A'));
+    expect(s.deckName, 'Lecture A');
     expect(s.total, 2);
   });
 
-  testWidgets('start uses null lecture id for all lectures', (t) async {
+  testWidgets('by default: 20 cards of all lectures, memory off', (t) async {
     final h = await pumpHome(t);
-    await t.tap(find.text('Start learning'));
-    await t.pumpAndSettle();
-    expect(h.requested, [null]);
+    await start(t);
+    final (ids, _, count, memory) = h.requested.single;
+    expect((ids, count, memory), (null, 20, false));
     expect(h.started.single.deckName, 'All lectures');
-  });
 
-  testWidgets('memory switch passes the direction and reports an empty result',
-      (t) async {
-    final h = await pumpHome(t);
-    await t.tap(find.text('Start learning'));
-    await t.pumpAndSettle();
-    expect(h.hidden.single, isNull);
-
-    h.cards = [];
     await t.ensureVisible(find.text('Memory'));
     await t.tap(find.text('Memory'));
     await t.pump();
-    await t.ensureVisible(find.text('Start learning'));
-    await t.tap(find.text('Start learning'));
-    await t.pumpAndSettle();
-    expect((h.hidden.last!.from, h.hidden.last!.to), (Lang.hanzi, Lang.german));
-    expect(find.text('All cards are memorised for this direction.'),
-        findsOneWidget);
-    expect(h.started, hasLength(1));
+    await start(t);
+    expect(h.requested.last.$4, isTrue);
   });
 
   testWidgets('empty deck disables start', (t) async {
@@ -152,17 +148,16 @@ void main() {
   testWidgets('a deleted lecture falls back to all lectures', (t) async {
     final c = StreamController<List<LectureInfo>>();
     addTearDown(c.close);
-    await pumpHome(t, c.stream);
+    final h = await pumpHome(t, c.stream);
     // Stream events arrive after the pump returns; settle so the rebuild happens.
     c.add(lectures);
     await t.pumpAndSettle();
-    await pickDeck(t, 'Lecture B');
-    expect(find.text('1 card'), findsOneWidget);
+    await choose(t, h, (lectureIds: {2}, count: 20));
+    expect(find.text('1 card from 1 lecture'), findsOneWidget);
 
     c.add([lectures.first]);
     await t.pumpAndSettle();
-    expect(find.text('All lectures').hitTestable(), findsOneWidget);
-    expect(find.text('2 cards'), findsOneWidget);
+    expect(find.text('2 cards from 1 lecture'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 }

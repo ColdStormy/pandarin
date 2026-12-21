@@ -5,6 +5,7 @@ import 'lecture_files.dart';
 import 'screens/home.dart';
 import 'screens/learn.dart';
 import 'screens/lecture_new.dart';
+import 'screens/lecture_select.dart';
 import 'screens/lecture_words.dart';
 import 'screens/lectures.dart';
 import 'screens/lectures_export.dart';
@@ -30,7 +31,14 @@ class App extends StatelessWidget {
         home: Builder(
           builder: (context) => HomeScreen(
             lectures: db.watchLectures(),
-            loadCards: db.cardsFor,
+            loadCards: db.pickCards,
+            onChooseDeck: (current) => Navigator.push<DeckSelection>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LectureSelectScreen(
+                    lectures: db.watchLectures(), initial: current),
+              ),
+            ),
             onStart: (session) => _openLearn(context, session),
             onOpenSettings: () => _openSettings(context),
           ),

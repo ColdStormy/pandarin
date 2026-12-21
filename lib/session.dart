@@ -23,17 +23,20 @@ class Direction {
   Direction withTo(Lang l) => l == from ? Direction(to, l) : Direction(from, l);
 }
 
-/// In-memory learning session. [lectureId] null means all lectures;
+/// What a session draws from: [lectureIds] null means all lectures;
+/// [count] is the number of cards to ask.
+typedef DeckSelection = ({Set<int>? lectureIds, int count});
+
+/// In-memory learning session.
 /// [deckName] is what the learning and summary screens show for it.
 class Session {
   final Direction direction;
-  final int? lectureId;
   final String deckName;
   final List<VocabCard> cards;
   final Queue<VocabCard> _queue;
   final Map<int, bool> results = {};
 
-  Session(this.direction, this.lectureId, this.deckName, List<VocabCard> cards,
+  Session(this.direction, this.deckName, List<VocabCard> cards,
       {bool shuffle = true})
       : cards = List.unmodifiable(cards),
         _queue = Queue.of(shuffle ? ([...cards]..shuffle()) : cards) {

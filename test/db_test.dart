@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:pandarin/db.dart';
 import 'package:pandarin/session.dart';
 import 'package:drift/native.dart';
@@ -93,25 +95,74 @@ void main() {
     expect(await d.watchThreshold().first, 60);
   });
 
-  test('cardsFor leaves out cards memorised in the given direction', () async {
+  test('pickCards takes only the chosen lectures, up to the count', () async {
+    final drafts = [CardDraft('eins', 'yī', '一'), CardDraft('zwei', 'èr', '二')];
+    final a = await d.createLecture('A', drafts);
+    final b = await d.createLecture('B', drafts);
+    await d.createLecture('C', drafts);
+    final dir = Direction(Lang.hanzi, Lang.german);
+
+    Future<List<VocabCard>> pick(Set<int>? ids, int n) =>
+        d.pickCards(ids, dir, n, memory: false);
+    expect(await pick(null, 99), hasLength(6));
+    expect(await pick(null, 4), hasLength(4));
+    final two = await pick({a, b}, 99);
+    expect({for (final c in two) c.lectureId}, {a, b});
+    expect({for (final c in two) c.id}, hasLength(4));
+  });
+
+  test('pickCards with memory fills with memorised cards only at the end',
+      () async {
     final id = await d.createLecture('L', [
       CardDraft('eins', 'yī', '一'),
       CardDraft('zwei', 'èr', '二'),
       CardDraft('drei', 'sān', '三'),
+      CardDraft('vier', 'sì', '四'),
     ]);
-    final [known, few, equal] = await d.cardsFor(id);
+    final [known, few, equal, fresh] = await d.cardsFor(id);
     final dir = Direction(Lang.hanzi, Lang.german);
     for (var i = 0; i < 5; i++) {
       if (i < 3) await d.recordResult(known.id, dir, true);
-      if (i < 2) await d.recordResult(few.id, dir, true);
+      if (i < 2) await d.recordResult(few.id, dir, true); // too few answers
       await d.recordResult(equal.id, dir, i > 0); // 80%, not above
     }
+    final rng = Random(1);
 
-    Future<List<int>> ids(Direction? hide) async =>
-        [for (final c in await d.cardsFor(id, hide)) c.id];
-    expect(await ids(dir), [few.id, equal.id]);
-    expect(await ids(Direction(Lang.german, Lang.hanzi)), hasLength(3));
-    expect(await ids(null), hasLength(3));
+    Future<Set<int>> ids(Direction direction, int n) async => {
+          for (final c in await d.pickCards(null, direction, n,
+              memory: true, random: rng))
+            c.id
+        };
+    for (var i = 0; i < 20; i++) {
+      expect(await ids(dir, 3), {few.id, equal.id, fresh.id});
+    }
+    expect(await ids(dir, 4), hasLength(4));
+    // Statistics of one direction do not count in another.
+    final other = Direction(Lang.german, Lang.hanzi);
+    final seen = <int>{};
+    for (var i = 0; i < 50; i++) {
+      seen.addAll(await ids(other, 1));
+    }
+    expect(seen, contains(known.id));
+  });
+
+  test('pickCards prefers weak cards but never rules one out', () async {
+    final id = await d.createLecture('L', [
+      CardDraft('eins', 'yī', '一'),
+      CardDraft('zwei', 'èr', '二'),
+    ]);
+    final [weak, strong] = await d.cardsFor(id);
+    final dir = Direction(Lang.hanzi, Lang.german);
+    await d.recordResult(weak.id, dir, false);
+    await d.recordResult(strong.id, dir, true);
+    final rng = Random(1);
+
+    var weakFirst = 0;
+    for (var i = 0; i < 600; i++) {
+      final [c] = await d.pickCards(null, dir, 1, memory: false, random: rng);
+      if (c.id == weak.id) weakFirst++;
+    }
+    expect(weakFirst, inInclusiveRange(520, 580)); // expected 11 of 12: 550
   });
 
   test('the two settings do not overwrite each other', () async {

@@ -79,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
                 ? _SliderCard(
                     title: 'Minimum answers',
                     description:
-                        'Answers a word needs before Memory can skip it',
+                        'Answers a word needs before Memory counts it as known',
                     value: snap.data!,
                     min: 1,
                     max: 10,
