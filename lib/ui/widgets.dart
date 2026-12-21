@@ -146,6 +146,36 @@ class TitleWithSubtitle extends StatelessWidget {
       );
 }
 
+/// Checkbox row for picking a lecture.
+class LectureCheckTile extends StatelessWidget {
+  const LectureCheckTile({
+    super.key,
+    required this.name,
+    required this.cardCount,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String name;
+  final int cardCount;
+  final bool selected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+        child: CheckboxListTile(
+          value: selected,
+          onChanged: (on) => onChanged(on == true),
+          title: Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.buttonLarge),
+          subtitle: Text(countLabel(cardCount, 'word'),
+              style: AppText.bodySecondary),
+        ),
+      );
+}
+
 // ---- Text ---------------------------------------------------------------
 
 /// Hanzi, always tagged zh-Hans and set in a Simplified-Chinese font.

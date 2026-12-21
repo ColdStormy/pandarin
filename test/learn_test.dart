@@ -32,8 +32,8 @@ Future<Harness> pumpLearn(
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
 
-  final h = Harness(Session(direction ?? Direction(Lang.hanzi, Lang.german), null,
-      'Greetings', data ?? cards,
+  final h = Harness(Session(direction ?? Direction(Lang.hanzi, Lang.german), 'Greetings',
+      data ?? cards,
       shuffle: false));
   await t.pumpWidget(MaterialApp(
     theme: buildTheme(),

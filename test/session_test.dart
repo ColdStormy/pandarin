@@ -29,7 +29,7 @@ void main() {
   });
 
   test('session flow', () {
-    final s = Session(Direction(Lang.hanzi, Lang.german), null, 'Deck', cards, shuffle: false);
+    final s = Session(Direction(Lang.hanzi, Lang.german), 'Deck', cards, shuffle: false);
     expect((s.total, s.done, s.finished), (3, 0, false));
     expect(s.current!.id, 1);
 
@@ -57,6 +57,6 @@ void main() {
   });
 
   test('session needs cards', () {
-    expect(() => Session(Direction(Lang.hanzi, Lang.german), null, 'Deck', []), throwsArgumentError);
+    expect(() => Session(Direction(Lang.hanzi, Lang.german), 'Deck', []), throwsArgumentError);
   });
 }

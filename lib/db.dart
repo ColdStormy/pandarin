@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -233,28 +235,47 @@ class AppDb extends _$AppDb {
       );
 
   /// Cards of one lecture, or of all lectures when [lectureId] is null.
-  /// With [hideMemorised], cards memorised in that direction are left out.
-  Future<List<VocabCard>> cardsFor(int? lectureId,
-      [Direction? hideMemorised]) async {
-    final all = await _cards(lectureId).get();
-    if (hideMemorised == null) return all;
+  Future<List<VocabCard>> cardsFor(int? lectureId) => _cards(lectureId).get();
+
+  /// Draws up to [count] cards of the lectures (all when [lectureIds] is null)
+  /// by chance: the lower the success rate in direction [d], the likelier.
+  /// With [memory], memorised cards only fill the places the others leave.
+  Future<List<VocabCard>> pickCards(
+    Set<int>? lectureIds,
+    Direction d,
+    int count, {
+    required bool memory,
+    Random? random,
+  }) async {
+    final rng = random ?? Random();
+    final all = [
+      for (final c in await cardsFor(null))
+        if (lectureIds?.contains(c.lectureId) ?? true) c,
+    ];
     final threshold = await watchThreshold().first;
     final minAnswers = await watchMinAnswers().first;
-    final stats = await (select(cardStats)
+    final rows = await (select(cardStats)
           ..where((s) =>
-              s.fromLang.equalsValue(hideMemorised.from) &
-              s.toLang.equalsValue(hideMemorised.to)))
+              s.fromLang.equalsValue(d.from) & s.toLang.equalsValue(d.to)))
         .get();
-    final memorised = {
-      for (final s in stats)
-        if (s.positive + s.negative >= minAnswers &&
-            (100 * s.positive / (s.positive + s.negative)).round() > threshold)
-          s.cardId,
-    };
-    return [
-      for (final c in all)
-        if (!memorised.contains(c.id)) c,
-    ];
+    final stats = {for (final s in rows) s.cardId: s};
+
+    // Smallest keys win: a weighted draw without replacement.
+    (int, double) key(VocabCard c) {
+      final s = stats[c.id];
+      final answers = s == null ? 0 : s.positive + s.negative;
+      final score = answers == 0 ? 0 : (100 * s!.positive / answers).round();
+      final known = memory && answers >= minAnswers && score > threshold;
+      // 110 - score: even a card that is always right keeps a chance.
+      return (known ? 1 : 0, -log(1 - rng.nextDouble()) / (110 - score));
+    }
+
+    final keyed = [for (final c in all) (key(c), c)]
+      ..sort((a, b) {
+        final group = a.$1.$1.compareTo(b.$1.$1);
+        return group != 0 ? group : a.$1.$2.compareTo(b.$1.$2);
+      });
+    return [for (final (_, c) in keyed.take(count)) c];
   }
 
   SimpleSelectStatement<$CardsTable, VocabCard> _cards(int? lectureId) =>

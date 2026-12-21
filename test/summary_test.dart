@@ -17,7 +17,7 @@ final cards = [
 
 /// A finished session in lecture order; true = typed correctly, false = revealed.
 Session finished(List<bool> outcomes) {
-  final s = Session(Direction(Lang.hanzi, Lang.german), null, 'Greetings',
+  final s = Session(Direction(Lang.hanzi, Lang.german), 'Greetings',
       cards.take(outcomes.length).toList(),
       shuffle: false);
   for (final right in outcomes) {

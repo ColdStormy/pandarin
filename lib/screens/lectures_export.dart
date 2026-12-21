@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../db.dart';
-import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../ui/widgets.dart';
 
@@ -68,18 +67,12 @@ class _LecturesExportScreenState extends State<LecturesExportScreen> {
                     itemBuilder: (context, i) {
                       final info = items[i];
                       final id = info.lecture.id;
-                      return SurfaceCard(
-                        child: CheckboxListTile(
-                          value: selected.contains(id),
-                          onChanged: (on) => setState(() =>
-                              on == true ? selected.add(id) : selected.remove(id)),
-                          title: Text(info.lecture.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.buttonLarge),
-                          subtitle: Text(countLabel(info.cardCount, 'word'),
-                              style: AppText.bodySecondary),
-                        ),
+                      return LectureCheckTile(
+                        name: info.lecture.name,
+                        cardCount: info.cardCount,
+                        selected: selected.contains(id),
+                        onChanged: (on) => setState(
+                            () => on ? selected.add(id) : selected.remove(id)),
                       );
                     },
                   ),

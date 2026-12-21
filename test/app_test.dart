@@ -9,13 +9,23 @@ void main() {
   setUpAll(() => AppText.useGoogleFonts = false);
 
   testWidgets('home, settings and a session run against a real database', (t) async {
+    t.view.physicalSize = const Size(780, 1688); // 390 x 844 logical
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
     final db = AppDb(NativeDatabase.memory());
     await t.runAsync(() => db.createLecture('Greetings', [CardDraft('Hallo', 'nǐ hǎo', '你好')]));
 
     await t.pumpWidget(App(db: db));
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
     await t.pumpAndSettle();
-    expect(find.text('1 card'), findsOneWidget);
+    expect(find.text('1 card from 1 lecture'), findsOneWidget);
+
+    await t.tap(find.text('1 card from 1 lecture'));
+    await t.pump();
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
 
     await t.tap(find.byTooltip('Settings'));
     await t.pumpAndSettle();
@@ -30,8 +40,11 @@ void main() {
     await t.pumpAndSettle();
 
     await t.tap(find.bySemanticsLabel('Start learning'));
-    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
-    await t.pumpAndSettle();
+    // Picking the cards takes several queries, each needing real and fake time.
+    for (var i = 0; i < 5; i++) {
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
+      await t.pumpAndSettle();
+    }
     expect(find.text('Translate into German'), findsOneWidget);
 
     await t.enterText(find.byType(TextField), 'Hallo');

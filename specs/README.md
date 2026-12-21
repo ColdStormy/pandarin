@@ -57,9 +57,20 @@ The screen the user starts on. Kept simple for now.
 - In the center: a button to start learning.
 - Below it: configuration options for the learning session.
   - **Learning direction**: a triangle diagram of Pinyin, German and Hanzi with an arrow showing the chosen direction, plus a "From" and a "To" selector. Both selectors can never hold the same language. Picking the language that is already on the other side swaps the two.
-  - **Lecture deck**: which lecture to learn (a single lecture, or all lectures).
-  - **Memory** switch (off by default): leaves memorised cards out of the session. A card is memorised in the chosen direction once it has at least the "Minimum answers" there and its share of correct answers is above the memory threshold. If every card is memorised, Start only shows a message.
+  - **Session summary card**: e.g. "20 cards from 2 lectures". Tapping it opens the selection (see 1a).
+  - **Memory** switch (off by default): asks the cards that are not memorised first. A card is memorised in the chosen direction once it has at least the "Minimum answers" there and its share of correct answers is above the memory threshold.
 - Top right: a gear icon that opens Settings.
+
+### 1a. Choose lectures
+
+A list of all lectures with checkboxes ("Select all" / "Clear"), a "Number of cards" field and "Done". Going back discards changes. The default is all lectures and 20 cards; the choice is not saved across restarts.
+
+### Picking the cards
+
+On Start, up to the chosen number of cards is drawn by chance from the chosen lectures, without repeats, and shuffled.
+
+- Each card has the weight `110 - s`, where `s` is its percentage of correct answers in the chosen direction (never practised: 0). So a card that is always wrong is 11 times as likely as one that is always right, and no card is ruled out.
+- With Memory on, memorised cards are only drawn (by the same weights) for the places the other cards leave free.
 
 ### 2. Learning screen
 
