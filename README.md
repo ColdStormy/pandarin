@@ -23,3 +23,12 @@ flutter run -d windows        # or: flutter build windows
 Windows builds need Visual Studio with the "Desktop development with C++" workload.
 
 Android builds need a JDK ≤ 25 (e.g. `JAVA_HOME=/opt/android-studio/jbr`) and `ANDROID_HOME=~/Android/Sdk`.
+
+## Android releases
+
+Actions → **Release APK** → *Run workflow* publishes a signed `pandarin.apk`
+under Releases; installing it over the previous one keeps the data.
+
+It needs two repository secrets: `KEYSTORE_BASE64` (`base64 -w0` of the
+keystore, key alias `pandarin`) and `KEYSTORE_PASSWORD`. Back up both: without
+the same key, updating means uninstalling, which deletes the data.
