@@ -93,6 +93,36 @@ void main() {
     expect(await d.watchThreshold().first, 60);
   });
 
+  test('cardsFor leaves out cards memorised in the given direction', () async {
+    final id = await d.createLecture('L', [
+      CardDraft('eins', 'yī', '一'),
+      CardDraft('zwei', 'èr', '二'),
+      CardDraft('drei', 'sān', '三'),
+    ]);
+    final [known, few, equal] = await d.cardsFor(id);
+    final dir = Direction(Lang.hanzi, Lang.german);
+    for (var i = 0; i < 5; i++) {
+      if (i < 3) await d.recordResult(known.id, dir, true);
+      if (i < 2) await d.recordResult(few.id, dir, true);
+      await d.recordResult(equal.id, dir, i > 0); // 80%, not above
+    }
+
+    Future<List<int>> ids(Direction? hide) async =>
+        [for (final c in await d.cardsFor(id, hide)) c.id];
+    expect(await ids(dir), [few.id, equal.id]);
+    expect(await ids(Direction(Lang.german, Lang.hanzi)), hasLength(3));
+    expect(await ids(null), hasLength(3));
+  });
+
+  test('the two settings do not overwrite each other', () async {
+    await d.setMinAnswers(5);
+    expect(await d.watchThreshold().first, 80);
+    await d.setThreshold(60);
+    expect(await d.watchMinAnswers().first, 5);
+    await d.setMinAnswers(2);
+    expect(await d.watchThreshold().first, 60);
+  });
+
   test('rejects incomplete cards', () async {
     final id = await d.createLecture('L', []);
     expect(() => d.saveCard(id, CardDraft('a', ' ', 'c')), throwsArgumentError);

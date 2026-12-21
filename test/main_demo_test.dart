@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:pandarin/db.dart';
 import 'package:pandarin/main_demo.dart';
+import 'package:pandarin/session.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +28,10 @@ void main() {
     final first = await snapshot();
     expect(first.length, 4);
     expect({for (final l in first) ...l.$3}, {0, 50, 80, 90, 100});
+
+    final toLearn =
+        await db.cardsFor(null, Direction(Lang.hanzi, Lang.german));
+    expect(toLearn.length, lessThan((await db.cardsFor(null)).length));
 
     await db.setThreshold(10);
     await seedDemo(db, files);

@@ -33,6 +33,19 @@ void main() {
     expect(await db.watchThreshold().first, 80);
   });
 
+  test('v4 upgrade adds the minimum answers and keeps the threshold', () async {
+    final db = AppDb(NativeDatabase.memory(setup: (raw) {
+      raw.execute('CREATE TABLE settings (id INTEGER NOT NULL, '
+          'memory_threshold INTEGER NOT NULL, PRIMARY KEY (id))');
+      raw.execute('INSERT INTO settings VALUES (0, 60)');
+      raw.execute('PRAGMA user_version = 4');
+    }));
+    addTearDown(db.close);
+
+    expect(await db.watchThreshold().first, 60);
+    expect(await db.watchMinAnswers().first, 3);
+  });
+
   test('v1 upgrade creates lectures without the description', () async {
     final db = AppDb(NativeDatabase.memory(setup: (raw) {
       raw.execute('PRAGMA user_version = 1');

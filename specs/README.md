@@ -58,6 +58,7 @@ The screen the user starts on. Kept simple for now.
 - Below it: configuration options for the learning session.
   - **Learning direction**: a triangle diagram of Pinyin, German and Hanzi with an arrow showing the chosen direction, plus a "From" and a "To" selector. Both selectors can never hold the same language. Picking the language that is already on the other side swaps the two.
   - **Lecture deck**: which lecture to learn (a single lecture, or all lectures).
+  - **Memory** switch (off by default): leaves memorised cards out of the session. A card is memorised in the chosen direction once it has at least the "Minimum answers" there and its share of correct answers is above the memory threshold. If every card is memorised, Start only shows a message.
 - Top right: a gear icon that opens Settings.
 
 ### 2. Learning screen
@@ -88,7 +89,8 @@ Shown at the end of a learning session.
 ### 4. Settings
 
 - A button "Organize lectures" that leads to the Organize lectures screen.
-- "Memory threshold": a slider (0-95%, default 80%) for the colour of the word statistics.
+- "Memory threshold": a slider (0-95%, default 80%) for the colour of the word statistics and for the Memory switch on Home.
+- "Minimum answers": a slider (1-10, default 3), the answers a card needs before it can count as memorised.
 
 ### 5. Organize lectures
 
