@@ -71,6 +71,8 @@ class App extends StatelessWidget {
           onExport: () => _openExport(context),
           threshold: db.watchThreshold(),
           onThreshold: db.setThreshold,
+          minAnswers: db.watchMinAnswers(),
+          onMinAnswers: db.setMinAnswers,
         ),
       );
 

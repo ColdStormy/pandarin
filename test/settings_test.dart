@@ -8,6 +8,7 @@ SettingsScreen _screen({
   VoidCallback? onImport,
   VoidCallback? onExport,
   ValueChanged<int>? onThreshold,
+  ValueChanged<int>? onMinAnswers,
 }) =>
     SettingsScreen(
       onOpenLectures: onOpenLectures ?? () {},
@@ -15,6 +16,8 @@ SettingsScreen _screen({
       onExport: onExport ?? () {},
       threshold: Stream.value(80),
       onThreshold: onThreshold ?? (_) {},
+      minAnswers: Stream.value(3),
+      onMinAnswers: onMinAnswers ?? (_) {},
     );
 
 void main() {
@@ -61,8 +64,22 @@ void main() {
         theme: buildTheme(), home: _screen(onThreshold: picked.add)));
     await t.pump();
 
-    await t.drag(find.byType(Slider), const Offset(-1000, 0));
+    await t.drag(find.byType(Slider).first, const Offset(-1000, 0));
     expect(picked.last, 0);
+  });
+
+  testWidgets('the second slider sets the minimum answers', (t) async {
+    t.view.physicalSize = const Size(780, 2400); // tall enough for the whole list
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final picked = <int>[];
+    await t.pumpWidget(MaterialApp(
+        theme: buildTheme(), home: _screen(onMinAnswers: picked.add)));
+    await t.pumpAndSettle();
+    expect(find.text('Minimum answers'), findsOneWidget);
+
+    await t.drag(find.byType(Slider).last, const Offset(-1000, 0));
+    expect(picked.last, 1);
   });
 
   testWidgets('back button is a chevron and pops', (t) async {

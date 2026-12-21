@@ -18,15 +18,18 @@ final lectures = [lecture(1, 'Lecture A', 2), lecture(2, 'Lecture B', 1)];
 class Harness {
   final started = <Session>[];
   final requested = <int?>[];
+  final hidden = <Direction?>[];
+  var cards = [card(1), card(2)];
   var settingsOpened = 0;
 
   Widget app(Stream<List<LectureInfo>> stream) => MaterialApp(
         theme: buildTheme(),
         home: HomeScreen(
           lectures: stream,
-          loadCards: (id) async {
+          loadCards: (id, hideMemorised) async {
             requested.add(id);
-            return [card(1), card(2)];
+            hidden.add(hideMemorised);
+            return cards;
           },
           onStart: started.add,
           onOpenSettings: () => settingsOpened++,
@@ -107,6 +110,26 @@ void main() {
     await t.pumpAndSettle();
     expect(h.requested, [null]);
     expect(h.started.single.deckName, 'All lectures');
+  });
+
+  testWidgets('memory switch passes the direction and reports an empty result',
+      (t) async {
+    final h = await pumpHome(t);
+    await t.tap(find.text('Start learning'));
+    await t.pumpAndSettle();
+    expect(h.hidden.single, isNull);
+
+    h.cards = [];
+    await t.ensureVisible(find.text('Memory'));
+    await t.tap(find.text('Memory'));
+    await t.pump();
+    await t.ensureVisible(find.text('Start learning'));
+    await t.tap(find.text('Start learning'));
+    await t.pumpAndSettle();
+    expect((h.hidden.last!.from, h.hidden.last!.to), (Lang.hanzi, Lang.german));
+    expect(find.text('All cards are memorised for this direction.'),
+        findsOneWidget);
+    expect(h.started, hasLength(1));
   });
 
   testWidgets('empty deck disables start', (t) async {

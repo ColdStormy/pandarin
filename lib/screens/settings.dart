@@ -12,11 +12,15 @@ class SettingsScreen extends StatelessWidget {
     required this.onExport,
     required this.threshold,
     required this.onThreshold,
+    required this.minAnswers,
+    required this.onMinAnswers,
   });
 
   final VoidCallback onOpenLectures, onImport, onExport;
   final Stream<int> threshold;
   final ValueChanged<int> onThreshold;
+  final Stream<int> minAnswers;
+  final ValueChanged<int> onMinAnswers;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,32 @@ class SettingsScreen extends StatelessWidget {
           StreamBuilder<int>(
             stream: threshold,
             builder: (context, snap) => snap.hasData
-                ? _ThresholdCard(value: snap.data!, onChanged: onThreshold)
+                ? _SliderCard(
+                    title: 'Memory threshold',
+                    description:
+                        'Words answered correctly more often than this show in green',
+                    value: snap.data!,
+                    max: 95,
+                    divisions: 19,
+                    unit: '%',
+                    onChanged: onThreshold,
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(height: AppSpace.s10),
+          StreamBuilder<int>(
+            stream: minAnswers,
+            builder: (context, snap) => snap.hasData
+                ? _SliderCard(
+                    title: 'Minimum answers',
+                    description:
+                        'Answers a word needs before Memory can skip it',
+                    value: snap.data!,
+                    min: 1,
+                    max: 10,
+                    divisions: 9,
+                    onChanged: onMinAnswers,
+                  )
                 : const SizedBox.shrink(),
           ),
         ],
@@ -120,10 +149,20 @@ class _NavTile extends StatelessWidget {
       );
 }
 
-class _ThresholdCard extends StatelessWidget {
-  const _ThresholdCard({required this.value, required this.onChanged});
+class _SliderCard extends StatelessWidget {
+  const _SliderCard({
+    required this.title,
+    required this.description,
+    required this.value,
+    this.min = 0,
+    required this.max,
+    required this.divisions,
+    this.unit = '',
+    required this.onChanged,
+  });
 
-  final int value;
+  final String title, description, unit;
+  final int value, min, max, divisions;
   final ValueChanged<int> onChanged;
 
   @override
@@ -134,18 +173,17 @@ class _ThresholdCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Expanded(
-                  child: Text('Memory threshold', style: AppText.buttonLarge)),
-              Text('$value%', style: AppText.buttonLarge),
+              Expanded(child: Text(title, style: AppText.buttonLarge)),
+              Text('$value$unit', style: AppText.buttonLarge),
             ]),
             const SizedBox(height: 2),
-            Text('Words answered correctly more often than this show in green',
-                style: AppText.bodySecondary),
+            Text(description, style: AppText.bodySecondary),
             Slider(
               value: value.toDouble(),
-              max: 95,
-              divisions: 19,
-              label: '$value%',
+              min: min.toDouble(),
+              max: max.toDouble(),
+              divisions: divisions,
+              label: '$value$unit',
               onChanged: (v) => onChanged(v.round()),
             ),
           ],

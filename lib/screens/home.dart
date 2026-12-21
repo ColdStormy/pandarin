@@ -17,7 +17,9 @@ class HomeScreen extends StatefulWidget {
   });
 
   final Stream<List<LectureInfo>> lectures;
-  final Future<List<VocabCard>> Function(int? lectureId) loadCards;
+  /// With a direction, cards memorised in it are left out.
+  final Future<List<VocabCard>> Function(int? lectureId, Direction? hideMemorised)
+      loadCards;
   final ValueChanged<Session> onStart;
   final VoidCallback onOpenSettings;
 
@@ -31,9 +33,19 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Selected lecture; null means all lectures.
   int? lectureId;
 
+  /// Whether sessions skip memorised cards.
+  bool memory = false;
+
   Future<void> _start(int? id, String deckName) async {
-    final cards = await widget.loadCards(id);
-    if (cards.isEmpty || !mounted) return;
+    final cards = await widget.loadCards(id, memory ? direction : null);
+    if (!mounted) return;
+    if (cards.isEmpty) {
+      if (memory) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('All cards are memorised for this direction.')));
+      }
+      return;
+    }
     widget.onStart(Session(direction, id, deckName, cards));
   }
 
@@ -155,6 +167,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? 'No cards yet. Add some under Settings → Organize lectures.'
                 : countLabel(count, 'card'),
             style: AppText.caption,
+          ),
+          gap,
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('Memory', style: AppText.label),
+            subtitle:
+                Text('Skip words you already know', style: AppText.caption),
+            value: memory,
+            onChanged: (v) => setState(() => memory = v),
           ),
         ],
       ),

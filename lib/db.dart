@@ -38,6 +38,7 @@ class CardStats extends Table {
 class Settings extends Table {
   IntColumn get id => integer()();
   IntColumn get memoryThreshold => integer()();
+  IntColumn get minAnswers => integer().withDefault(const Constant(3))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -72,7 +73,7 @@ class AppDb extends _$AppDb {
   AppDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'vocab'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +90,8 @@ class AppDb extends _$AppDb {
             await m.createTable(cardStats);
             await m.createTable(settings);
           }
+          // Older upgrades just created the table with the column.
+          if (from == 4) await m.addColumn(settings, settings.minAnswers);
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
@@ -218,8 +221,41 @@ class AppDb extends _$AppDb {
       SettingsCompanion.insert(
           id: const Value(0), memoryThreshold: percent));
 
+  /// Answers a card needs before it can count as memorised.
+  Stream<int> watchMinAnswers() =>
+      select(settings).watchSingleOrNull().map((s) => s?.minAnswers ?? 3);
+
+  /// Leaves a stored threshold untouched.
+  Future<void> setMinAnswers(int count) => into(settings).insert(
+        SettingsCompanion.insert(
+            id: const Value(0), memoryThreshold: 80, minAnswers: Value(count)),
+        onConflict: DoUpdate((_) => SettingsCompanion(minAnswers: Value(count))),
+      );
+
   /// Cards of one lecture, or of all lectures when [lectureId] is null.
-  Future<List<VocabCard>> cardsFor(int? lectureId) => _cards(lectureId).get();
+  /// With [hideMemorised], cards memorised in that direction are left out.
+  Future<List<VocabCard>> cardsFor(int? lectureId,
+      [Direction? hideMemorised]) async {
+    final all = await _cards(lectureId).get();
+    if (hideMemorised == null) return all;
+    final threshold = await watchThreshold().first;
+    final minAnswers = await watchMinAnswers().first;
+    final stats = await (select(cardStats)
+          ..where((s) =>
+              s.fromLang.equalsValue(hideMemorised.from) &
+              s.toLang.equalsValue(hideMemorised.to)))
+        .get();
+    final memorised = {
+      for (final s in stats)
+        if (s.positive + s.negative >= minAnswers &&
+            (100 * s.positive / (s.positive + s.negative)).round() > threshold)
+          s.cardId,
+    };
+    return [
+      for (final c in all)
+        if (!memorised.contains(c.id)) c,
+    ];
+  }
 
   SimpleSelectStatement<$CardsTable, VocabCard> _cards(int? lectureId) =>
       select(cards)

@@ -929,8 +929,20 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _minAnswersMeta = const VerificationMeta(
+    'minAnswers',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, memoryThreshold];
+  late final GeneratedColumn<int> minAnswers = GeneratedColumn<int>(
+    'min_answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, memoryThreshold, minAnswers];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -957,6 +969,12 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
     } else if (isInserting) {
       context.missing(_memoryThresholdMeta);
     }
+    if (data.containsKey('min_answers')) {
+      context.handle(
+        _minAnswersMeta,
+        minAnswers.isAcceptableOrUnknown(data['min_answers']!, _minAnswersMeta),
+      );
+    }
     return context;
   }
 
@@ -974,6 +992,10 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
         DriftSqlType.int,
         data['${effectivePrefix}memory_threshold'],
       )!,
+      minAnswers: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_answers'],
+      )!,
     );
   }
 
@@ -986,12 +1008,18 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
 class Setting extends DataClass implements Insertable<Setting> {
   final int id;
   final int memoryThreshold;
-  const Setting({required this.id, required this.memoryThreshold});
+  final int minAnswers;
+  const Setting({
+    required this.id,
+    required this.memoryThreshold,
+    required this.minAnswers,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['memory_threshold'] = Variable<int>(memoryThreshold);
+    map['min_answers'] = Variable<int>(minAnswers);
     return map;
   }
 
@@ -999,6 +1027,7 @@ class Setting extends DataClass implements Insertable<Setting> {
     return SettingsCompanion(
       id: Value(id),
       memoryThreshold: Value(memoryThreshold),
+      minAnswers: Value(minAnswers),
     );
   }
 
@@ -1010,6 +1039,7 @@ class Setting extends DataClass implements Insertable<Setting> {
     return Setting(
       id: serializer.fromJson<int>(json['id']),
       memoryThreshold: serializer.fromJson<int>(json['memoryThreshold']),
+      minAnswers: serializer.fromJson<int>(json['minAnswers']),
     );
   }
   @override
@@ -1018,12 +1048,14 @@ class Setting extends DataClass implements Insertable<Setting> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'memoryThreshold': serializer.toJson<int>(memoryThreshold),
+      'minAnswers': serializer.toJson<int>(minAnswers),
     };
   }
 
-  Setting copyWith({int? id, int? memoryThreshold}) => Setting(
+  Setting copyWith({int? id, int? memoryThreshold, int? minAnswers}) => Setting(
     id: id ?? this.id,
     memoryThreshold: memoryThreshold ?? this.memoryThreshold,
+    minAnswers: minAnswers ?? this.minAnswers,
   );
   Setting copyWithCompanion(SettingsCompanion data) {
     return Setting(
@@ -1031,6 +1063,9 @@ class Setting extends DataClass implements Insertable<Setting> {
       memoryThreshold: data.memoryThreshold.present
           ? data.memoryThreshold.value
           : this.memoryThreshold,
+      minAnswers: data.minAnswers.present
+          ? data.minAnswers.value
+          : this.minAnswers,
     );
   }
 
@@ -1038,46 +1073,58 @@ class Setting extends DataClass implements Insertable<Setting> {
   String toString() {
     return (StringBuffer('Setting(')
           ..write('id: $id, ')
-          ..write('memoryThreshold: $memoryThreshold')
+          ..write('memoryThreshold: $memoryThreshold, ')
+          ..write('minAnswers: $minAnswers')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, memoryThreshold);
+  int get hashCode => Object.hash(id, memoryThreshold, minAnswers);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Setting &&
           other.id == this.id &&
-          other.memoryThreshold == this.memoryThreshold);
+          other.memoryThreshold == this.memoryThreshold &&
+          other.minAnswers == this.minAnswers);
 }
 
 class SettingsCompanion extends UpdateCompanion<Setting> {
   final Value<int> id;
   final Value<int> memoryThreshold;
+  final Value<int> minAnswers;
   const SettingsCompanion({
     this.id = const Value.absent(),
     this.memoryThreshold = const Value.absent(),
+    this.minAnswers = const Value.absent(),
   });
   SettingsCompanion.insert({
     this.id = const Value.absent(),
     required int memoryThreshold,
+    this.minAnswers = const Value.absent(),
   }) : memoryThreshold = Value(memoryThreshold);
   static Insertable<Setting> custom({
     Expression<int>? id,
     Expression<int>? memoryThreshold,
+    Expression<int>? minAnswers,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (memoryThreshold != null) 'memory_threshold': memoryThreshold,
+      if (minAnswers != null) 'min_answers': minAnswers,
     });
   }
 
-  SettingsCompanion copyWith({Value<int>? id, Value<int>? memoryThreshold}) {
+  SettingsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? memoryThreshold,
+    Value<int>? minAnswers,
+  }) {
     return SettingsCompanion(
       id: id ?? this.id,
       memoryThreshold: memoryThreshold ?? this.memoryThreshold,
+      minAnswers: minAnswers ?? this.minAnswers,
     );
   }
 
@@ -1090,6 +1137,9 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     if (memoryThreshold.present) {
       map['memory_threshold'] = Variable<int>(memoryThreshold.value);
     }
+    if (minAnswers.present) {
+      map['min_answers'] = Variable<int>(minAnswers.value);
+    }
     return map;
   }
 
@@ -1097,7 +1147,8 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   String toString() {
     return (StringBuffer('SettingsCompanion(')
           ..write('id: $id, ')
-          ..write('memoryThreshold: $memoryThreshold')
+          ..write('memoryThreshold: $memoryThreshold, ')
+          ..write('minAnswers: $minAnswers')
           ..write(')'))
         .toString();
   }
@@ -2072,10 +2123,12 @@ typedef $$CardStatsTableProcessedTableManager =
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   required int memoryThreshold,
+  Value<int> minAnswers,
 });
 typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<int> memoryThreshold,
+  Value<int> minAnswers,
 });
 
 class $$SettingsTableFilterComposer extends Composer<_$AppDb, $SettingsTable> {
@@ -2093,6 +2146,11 @@ class $$SettingsTableFilterComposer extends Composer<_$AppDb, $SettingsTable> {
 
   ColumnFilters<int> get memoryThreshold => $composableBuilder(
     column: $table.memoryThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minAnswers => $composableBuilder(
+    column: $table.minAnswers,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2115,6 +2173,11 @@ class $$SettingsTableOrderingComposer
     column: $table.memoryThreshold,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get minAnswers => $composableBuilder(
+    column: $table.minAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableAnnotationComposer
@@ -2131,6 +2194,11 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<int> get memoryThreshold => $composableBuilder(
     column: $table.memoryThreshold,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minAnswers => $composableBuilder(
+    column: $table.minAnswers,
     builder: (column) => column,
   );
 }
@@ -2161,17 +2229,25 @@ class $$SettingsTableTableManager
               $$SettingsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SettingsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<int> memoryThreshold = const Value.absent(),
-          }) => SettingsCompanion(id: id, memoryThreshold: memoryThreshold),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> memoryThreshold = const Value.absent(),
+                Value<int> minAnswers = const Value.absent(),
+              }) => SettingsCompanion(
+                id: id,
+                memoryThreshold: memoryThreshold,
+                minAnswers: minAnswers,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required int memoryThreshold,
+                Value<int> minAnswers = const Value.absent(),
               }) => SettingsCompanion.insert(
                 id: id,
                 memoryThreshold: memoryThreshold,
+                minAnswers: minAnswers,
               ),
           withReferenceMapper: (p0) => p0
               .map(

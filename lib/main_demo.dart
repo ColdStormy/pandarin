@@ -22,16 +22,12 @@ Future<void> seedDemo(AppDb db, Map<String, String> lectures) async {
     await importLectureFile(db, key, value);
   }
 
-  final directions = [
-    for (final from in Lang.values)
-      for (final to in Lang.values)
-        if (from != to) Direction(from, to),
-  ];
+  // All in the start screen's default direction, so Memory has an effect there.
+  final direction = Direction(Lang.hanzi, Lang.german);
   for (final (i, card) in (await db.cardsFor(null)).indexed) {
     final (right, wrong) = _results[i % _results.length];
     for (var n = 0; n < right + wrong; n++) {
-      await db.recordResult(
-          card.id, directions[(i + n) % directions.length], n < right);
+      await db.recordResult(card.id, direction, n < right);
     }
   }
 }
