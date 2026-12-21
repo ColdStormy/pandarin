@@ -1,6 +1,7 @@
+import 'dart:io';
+
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'db.dart';
@@ -36,14 +37,14 @@ Future<void> seedDemo(AppDb db, Map<String, String> lectures) async {
 }
 
 /// `flutter run -t lib/main_demo.dart`: the app on its own throwaway database.
+/// Reads `lectures/` from the working directory, so start it in the project folder.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
   final db = AppDb(driftDatabase(name: 'vocab_demo'));
   await seedDemo(db, {
-    for (final path in manifest.listAssets())
-      if (path.startsWith('lectures/'))
-        path.split('/').last: await rootBundle.loadString(path),
+    for (final f in Directory('lectures').listSync().whereType<File>())
+      if (f.path.endsWith('.csv'))
+        f.uri.pathSegments.last: f.readAsStringSync(),
   });
-  runApp(App(db: db));
+  runApp(App(db: db, showDebugBanner: true));
 }

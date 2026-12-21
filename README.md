@@ -16,7 +16,7 @@ Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android + Window
 dart run build_runner build   # after changing lib/db.dart
 flutter test
 flutter run -d linux
-flutter run -d linux -t lib/main_demo.dart   # sample data with statistics, separate database
+flutter run -d linux -t lib/main_demo.dart   # sample data with statistics, separate database; desktop only, run from the project folder
 flutter run -d windows        # or: flutter build windows
 ```
 
