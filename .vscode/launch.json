@@ -2,6 +2,15 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Flutter: demo data (Linux desktop)",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main_demo.dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "linux",
+      "flutterMode": "debug"
+    },
+    {
       "name": "Flutter: main.dart",
       "type": "dart",
       "request": "launch",

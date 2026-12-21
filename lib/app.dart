@@ -15,13 +15,17 @@ import 'ui/theme.dart';
 
 /// The app with all routes; screens get their data and actions from [db] here.
 class App extends StatelessWidget {
-  const App({super.key, required this.db});
+  const App({super.key, required this.db, this.showDebugBanner = false});
 
   final AppDb db;
+
+  /// Flutter's "DEBUG" ribbon; only the demo entry point turns it on.
+  final bool showDebugBanner;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Pandarin',
+        debugShowCheckedModeBanner: showDebugBanner,
         theme: buildTheme(),
         home: Builder(
           builder: (context) => HomeScreen(
