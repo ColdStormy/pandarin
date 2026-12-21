@@ -20,6 +20,7 @@ class Harness {
   final Session session;
   var exits = 0;
   final finished = <Session>[];
+  final answers = <(int, bool)>[];
 }
 
 Future<Harness> pumpLearn(
@@ -40,6 +41,7 @@ Future<Harness> pumpLearn(
       session: h.session,
       onExit: () => h.exits++,
       onFinished: h.finished.add,
+      onResult: (id, correct) => h.answers.add((id, correct)),
     ),
   ));
   return h;
@@ -97,6 +99,7 @@ void main() {
     expect(find.text('Correct!'), findsOneWidget);
     expect(t.widget<FilledButton>(button('Correct')).onPressed, isNull);
     expect(h.session.results, {1: true});
+    expect(h.answers, [(1, true)]); // the wrong try does not count
     expect(find.text('Skip'), findsNothing);
 
     await finishCorrect(t);
@@ -112,6 +115,7 @@ void main() {
     expect(find.text('ANSWER'), findsOneWidget);
     expect(find.text('Hallo'), findsOneWidget);
     expect(h.session.results, {1: false});
+    expect(h.answers, [(1, false)]);
     expect(button('Next card'), findsOneWidget);
 
     await tapButton(t, 'Next card');
@@ -168,6 +172,7 @@ void main() {
     expect(h.session.current!.id, 2);
     expect(find.text('谢谢'), findsOneWidget);
     expect(find.text('0 / 3 cards'), findsOneWidget);
+    expect(h.answers, [(1, false)]);
   });
 
   testWidgets('the last remaining card cannot be skipped', (t) async {

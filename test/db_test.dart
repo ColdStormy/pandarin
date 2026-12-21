@@ -1,4 +1,5 @@
 import 'package:pandarin/db.dart';
+import 'package:pandarin/session.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +49,48 @@ void main() {
     final l = await d.watchLectures().first;
     expect([for (final x in l) (x.lecture.id, x.cardCount)], [(id, 2)]);
     expect([for (final c in await d.cardsFor(id)) c.hanzi], ['二', '三']);
+  });
+
+  test('scores combine the directions; counters are per direction', () async {
+    final id = await d.createLecture('L', [
+      CardDraft('eins', 'yī', '一'),
+      CardDraft('zwei', 'èr', '二'),
+    ]);
+    final card = (await d.cardsFor(id)).first.id;
+    final a = Direction(Lang.hanzi, Lang.german);
+    final b = Direction(Lang.german, Lang.hanzi);
+
+    await d.recordResult(card, a, true);
+    await d.recordResult(card, a, true);
+    await d.recordResult(card, b, false);
+
+    final stats = await d.select(d.cardStats).get();
+    expect({for (final s in stats) (s.fromLang, s.positive, s.negative)},
+        {(Lang.hanzi, 2, 0), (Lang.german, 0, 1)});
+    expect(await d.watchScores(id).first, {card: 67});
+
+    await d.removeCard(card);
+    expect(await d.select(d.cardStats).get(), isEmpty);
+  });
+
+  test('re-import keeps the statistics of unchanged cards', () async {
+    final one = CardDraft('eins', 'yī', '一');
+    await d.importLecture('L', [one, CardDraft('zwei', 'èr', '二')]);
+    final id = (await d.watchLectures().first).single.lecture.id;
+    for (final c in await d.cardsFor(id)) {
+      await d.recordResult(c.id, Direction(Lang.hanzi, Lang.german), true);
+    }
+
+    await d.importLecture('L', [CardDraft('two', 'èr', '二'), one]);
+    final kept = (await d.cardsFor(id)).last.id;
+    expect(await d.watchScores(id).first, {kept: 100});
+  });
+
+  test('threshold defaults to 80 and can be changed', () async {
+    expect(await d.watchThreshold().first, 80);
+    await d.setThreshold(50);
+    await d.setThreshold(60);
+    expect(await d.watchThreshold().first, 60);
   });
 
   test('rejects incomplete cards', () async {

@@ -7,26 +7,31 @@ SettingsScreen _screen({
   VoidCallback? onOpenLectures,
   VoidCallback? onImport,
   VoidCallback? onExport,
+  ValueChanged<int>? onThreshold,
 }) =>
     SettingsScreen(
       onOpenLectures: onOpenLectures ?? () {},
       onImport: onImport ?? () {},
       onExport: onExport ?? () {},
+      threshold: Stream.value(80),
+      onThreshold: onThreshold ?? (_) {},
     );
 
 void main() {
   setUpAll(() => AppText.useGoogleFonts = false);
 
-  testWidgets('shows the lectures tile and the placeholder', (t) async {
+  testWidgets('shows the lectures tile and the threshold', (t) async {
     await t.pumpWidget(MaterialApp(
         theme: buildTheme(),
         home: _screen()));
+    await t.pump();
 
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Organize lectures'), findsOneWidget);
     expect(find.text('LECTURES'), findsOneWidget);
-    expect(find.text('MORE'), findsOneWidget);
-    expect(find.textContaining('More settings will appear'), findsOneWidget);
+    expect(find.text('LEARNING'), findsOneWidget);
+    expect(find.text('Memory threshold'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
   });
 
   testWidgets('tapping the tile calls onOpenLectures', (t) async {
@@ -48,6 +53,16 @@ void main() {
     await t.tap(find.text('Import lectures'));
     await t.tap(find.text('Export lectures'));
     expect((imports, exports), (1, 1));
+  });
+
+  testWidgets('moving the slider reports the new threshold', (t) async {
+    final picked = <int>[];
+    await t.pumpWidget(MaterialApp(
+        theme: buildTheme(), home: _screen(onThreshold: picked.add)));
+    await t.pump();
+
+    await t.drag(find.byType(Slider), const Offset(-1000, 0));
+    expect(picked.last, 0);
   });
 
   testWidgets('back button is a chevron and pops', (t) async {

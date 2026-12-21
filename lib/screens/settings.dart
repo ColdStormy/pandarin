@@ -10,9 +10,13 @@ class SettingsScreen extends StatelessWidget {
     required this.onOpenLectures,
     required this.onImport,
     required this.onExport,
+    required this.threshold,
+    required this.onThreshold,
   });
 
   final VoidCallback onOpenLectures, onImport, onExport;
+  final Stream<int> threshold;
+  final ValueChanged<int> onThreshold;
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +51,14 @@ class SettingsScreen extends StatelessWidget {
             onTap: onExport,
           ),
           const SizedBox(height: AppSpace.xl),
-          const Padding(padding: heading, child: SectionLabel('More')),
+          const Padding(padding: heading, child: SectionLabel('Learning')),
           const SizedBox(height: AppSpace.s),
-          const _Placeholder('More settings will appear here once they are defined.'),
+          StreamBuilder<int>(
+            stream: threshold,
+            builder: (context, snap) => snap.hasData
+                ? _ThresholdCard(value: snap.data!, onChanged: onThreshold)
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -111,23 +120,35 @@ class _NavTile extends StatelessWidget {
       );
 }
 
-/// Dashed box marking a slot that is not defined yet.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.text);
-  final String text;
+class _ThresholdCard extends StatelessWidget {
+  const _ThresholdCard({required this.value, required this.onChanged});
+
+  final int value;
+  final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) => DashedBorder(
-        radius: AppRadius.card,
-        color: AppColors.dashed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.xl, vertical: 28),
-          child: Center(
-            child: Text(text,
-                textAlign: TextAlign.center,
-                style: AppText.bodySecondary.copyWith(height: 1.4)),
-          ),
+  Widget build(BuildContext context) => SurfaceCard(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.l, vertical: AppSpace.s14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Expanded(
+                  child: Text('Memory threshold', style: AppText.buttonLarge)),
+              Text('$value%', style: AppText.buttonLarge),
+            ]),
+            const SizedBox(height: 2),
+            Text('Words answered correctly more often than this show in green',
+                style: AppText.bodySecondary),
+            Slider(
+              value: value.toDouble(),
+              max: 95,
+              divisions: 19,
+              label: '$value%',
+              onChanged: (v) => onChanged(v.round()),
+            ),
+          ],
         ),
       );
 }

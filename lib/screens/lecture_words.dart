@@ -11,12 +11,18 @@ class LectureWordsScreen extends StatelessWidget {
     super.key,
     required this.lecture,
     required this.cards,
+    required this.scores,
+    required this.threshold,
     required this.onSave,
     required this.onRemove,
   });
 
   final Lecture lecture;
   final Stream<List<VocabCard>> cards;
+
+  /// Percentage of right answers by card id; absent if never practised.
+  final Stream<Map<int, int>> scores;
+  final Stream<int> threshold;
 
   /// [id] is null for a new word.
   final Future<void> Function(CardDraft draft, {int? id}) onSave;
@@ -28,7 +34,16 @@ class LectureWordsScreen extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => StreamBuilder<int>(
+        stream: threshold,
+        builder: (context, min) => StreamBuilder<Map<int, int>>(
+          stream: scores,
+          builder: (context, scores) =>
+              _page(min.data, scores.data ?? const {}),
+        ),
+      );
+
+  Widget _page(int? min, Map<int, int> scoreById) {
     return StreamBuilder<List<VocabCard>>(
       stream: cards,
       builder: (context, snap) {
@@ -61,6 +76,8 @@ class LectureWordsScreen extends StatelessWidget {
                                       height: 1, color: AppColors.rowDivider),
                                 _WordRow(
                                   card: card,
+                                  score: scoreById[card.id],
+                                  threshold: min,
                                   onEdit: () => _openDialog(context, card),
                                   onRemove: () => onRemove(card.id),
                                 ),
@@ -76,10 +93,16 @@ class LectureWordsScreen extends StatelessWidget {
 }
 
 class _WordRow extends StatelessWidget {
-  const _WordRow(
-      {required this.card, required this.onEdit, required this.onRemove});
+  const _WordRow({
+    required this.card,
+    required this.score,
+    required this.threshold,
+    required this.onEdit,
+    required this.onRemove,
+  });
 
   final VocabCard card;
+  final int? score, threshold;
   final VoidCallback onEdit, onRemove;
 
   @override
@@ -112,6 +135,12 @@ class _WordRow extends StatelessWidget {
             ),
           ),
         ),
+        if (score != null && threshold != null)
+          Text('$score%',
+              style: AppText.label.copyWith(
+                  color: score! > threshold!
+                      ? AppColors.successText
+                      : AppColors.errorText)),
         IconButton(
           tooltip: 'Remove ${card.german}',
           icon: const Icon(Icons.delete_outline, size: 22),

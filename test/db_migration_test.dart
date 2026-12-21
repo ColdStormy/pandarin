@@ -1,4 +1,5 @@
 import 'package:pandarin/db.dart';
+import 'package:pandarin/session.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,10 @@ void main() {
     expect(infos.single.lecture.name, 'Greetings');
     expect(infos.single.cardCount, 1);
     expect(await lectureColumns(db), ['id', 'name']);
+
+    await db.recordResult(1, Direction(Lang.hanzi, Lang.german), true);
+    expect(await db.watchScores(1).first, {1: 100});
+    expect(await db.watchThreshold().first, 80);
   });
 
   test('v1 upgrade creates lectures without the description', () async {

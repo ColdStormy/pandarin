@@ -34,6 +34,24 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Translate into German'), findsOneWidget);
 
+    await t.enterText(find.byType(TextField), 'Hallo');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byTooltip('End session'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Settings'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Organize lectures'));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Greetings'));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await t.pumpAndSettle();
+    expect(find.text('100%'), findsOneWidget);
+
     // Unmount first, then let drift's stream-cleanup timers run before closing.
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));

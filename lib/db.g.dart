@@ -531,16 +531,595 @@ class CardsCompanion extends UpdateCompanion<VocabCard> {
   }
 }
 
+class $CardStatsTable extends CardStats
+    with TableInfo<$CardStatsTable, CardStat> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CardStatsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<int> cardId = GeneratedColumn<int>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cards (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Lang, String> fromLang =
+      GeneratedColumn<String>(
+        'from_lang',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Lang>($CardStatsTable.$converterfromLang);
+  @override
+  late final GeneratedColumnWithTypeConverter<Lang, String> toLang =
+      GeneratedColumn<String>(
+        'to_lang',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Lang>($CardStatsTable.$convertertoLang);
+  static const VerificationMeta _positiveMeta = const VerificationMeta(
+    'positive',
+  );
+  @override
+  late final GeneratedColumn<int> positive = GeneratedColumn<int>(
+    'positive',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _negativeMeta = const VerificationMeta(
+    'negative',
+  );
+  @override
+  late final GeneratedColumn<int> negative = GeneratedColumn<int>(
+    'negative',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cardId,
+    fromLang,
+    toLang,
+    positive,
+    negative,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'card_stats';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CardStat> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('positive')) {
+      context.handle(
+        _positiveMeta,
+        positive.isAcceptableOrUnknown(data['positive']!, _positiveMeta),
+      );
+    }
+    if (data.containsKey('negative')) {
+      context.handle(
+        _negativeMeta,
+        negative.isAcceptableOrUnknown(data['negative']!, _negativeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cardId, fromLang, toLang};
+  @override
+  CardStat map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CardStat(
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}card_id'],
+      )!,
+      fromLang: $CardStatsTable.$converterfromLang.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}from_lang'],
+        )!,
+      ),
+      toLang: $CardStatsTable.$convertertoLang.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}to_lang'],
+        )!,
+      ),
+      positive: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}positive'],
+      )!,
+      negative: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}negative'],
+      )!,
+    );
+  }
+
+  @override
+  $CardStatsTable createAlias(String alias) {
+    return $CardStatsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Lang, String, String> $converterfromLang =
+      const EnumNameConverter<Lang>(Lang.values);
+  static JsonTypeConverter2<Lang, String, String> $convertertoLang =
+      const EnumNameConverter<Lang>(Lang.values);
+}
+
+class CardStat extends DataClass implements Insertable<CardStat> {
+  final int cardId;
+  final Lang fromLang;
+  final Lang toLang;
+  final int positive;
+  final int negative;
+  const CardStat({
+    required this.cardId,
+    required this.fromLang,
+    required this.toLang,
+    required this.positive,
+    required this.negative,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['card_id'] = Variable<int>(cardId);
+    {
+      map['from_lang'] = Variable<String>(
+        $CardStatsTable.$converterfromLang.toSql(fromLang),
+      );
+    }
+    {
+      map['to_lang'] = Variable<String>(
+        $CardStatsTable.$convertertoLang.toSql(toLang),
+      );
+    }
+    map['positive'] = Variable<int>(positive);
+    map['negative'] = Variable<int>(negative);
+    return map;
+  }
+
+  CardStatsCompanion toCompanion(bool nullToAbsent) {
+    return CardStatsCompanion(
+      cardId: Value(cardId),
+      fromLang: Value(fromLang),
+      toLang: Value(toLang),
+      positive: Value(positive),
+      negative: Value(negative),
+    );
+  }
+
+  factory CardStat.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CardStat(
+      cardId: serializer.fromJson<int>(json['cardId']),
+      fromLang: $CardStatsTable.$converterfromLang.fromJson(
+        serializer.fromJson<String>(json['fromLang']),
+      ),
+      toLang: $CardStatsTable.$convertertoLang.fromJson(
+        serializer.fromJson<String>(json['toLang']),
+      ),
+      positive: serializer.fromJson<int>(json['positive']),
+      negative: serializer.fromJson<int>(json['negative']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cardId': serializer.toJson<int>(cardId),
+      'fromLang': serializer.toJson<String>(
+        $CardStatsTable.$converterfromLang.toJson(fromLang),
+      ),
+      'toLang': serializer.toJson<String>(
+        $CardStatsTable.$convertertoLang.toJson(toLang),
+      ),
+      'positive': serializer.toJson<int>(positive),
+      'negative': serializer.toJson<int>(negative),
+    };
+  }
+
+  CardStat copyWith({
+    int? cardId,
+    Lang? fromLang,
+    Lang? toLang,
+    int? positive,
+    int? negative,
+  }) => CardStat(
+    cardId: cardId ?? this.cardId,
+    fromLang: fromLang ?? this.fromLang,
+    toLang: toLang ?? this.toLang,
+    positive: positive ?? this.positive,
+    negative: negative ?? this.negative,
+  );
+  CardStat copyWithCompanion(CardStatsCompanion data) {
+    return CardStat(
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      fromLang: data.fromLang.present ? data.fromLang.value : this.fromLang,
+      toLang: data.toLang.present ? data.toLang.value : this.toLang,
+      positive: data.positive.present ? data.positive.value : this.positive,
+      negative: data.negative.present ? data.negative.value : this.negative,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardStat(')
+          ..write('cardId: $cardId, ')
+          ..write('fromLang: $fromLang, ')
+          ..write('toLang: $toLang, ')
+          ..write('positive: $positive, ')
+          ..write('negative: $negative')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(cardId, fromLang, toLang, positive, negative);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CardStat &&
+          other.cardId == this.cardId &&
+          other.fromLang == this.fromLang &&
+          other.toLang == this.toLang &&
+          other.positive == this.positive &&
+          other.negative == this.negative);
+}
+
+class CardStatsCompanion extends UpdateCompanion<CardStat> {
+  final Value<int> cardId;
+  final Value<Lang> fromLang;
+  final Value<Lang> toLang;
+  final Value<int> positive;
+  final Value<int> negative;
+  final Value<int> rowid;
+  const CardStatsCompanion({
+    this.cardId = const Value.absent(),
+    this.fromLang = const Value.absent(),
+    this.toLang = const Value.absent(),
+    this.positive = const Value.absent(),
+    this.negative = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CardStatsCompanion.insert({
+    required int cardId,
+    required Lang fromLang,
+    required Lang toLang,
+    this.positive = const Value.absent(),
+    this.negative = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : cardId = Value(cardId),
+       fromLang = Value(fromLang),
+       toLang = Value(toLang);
+  static Insertable<CardStat> custom({
+    Expression<int>? cardId,
+    Expression<String>? fromLang,
+    Expression<String>? toLang,
+    Expression<int>? positive,
+    Expression<int>? negative,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cardId != null) 'card_id': cardId,
+      if (fromLang != null) 'from_lang': fromLang,
+      if (toLang != null) 'to_lang': toLang,
+      if (positive != null) 'positive': positive,
+      if (negative != null) 'negative': negative,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CardStatsCompanion copyWith({
+    Value<int>? cardId,
+    Value<Lang>? fromLang,
+    Value<Lang>? toLang,
+    Value<int>? positive,
+    Value<int>? negative,
+    Value<int>? rowid,
+  }) {
+    return CardStatsCompanion(
+      cardId: cardId ?? this.cardId,
+      fromLang: fromLang ?? this.fromLang,
+      toLang: toLang ?? this.toLang,
+      positive: positive ?? this.positive,
+      negative: negative ?? this.negative,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cardId.present) {
+      map['card_id'] = Variable<int>(cardId.value);
+    }
+    if (fromLang.present) {
+      map['from_lang'] = Variable<String>(
+        $CardStatsTable.$converterfromLang.toSql(fromLang.value),
+      );
+    }
+    if (toLang.present) {
+      map['to_lang'] = Variable<String>(
+        $CardStatsTable.$convertertoLang.toSql(toLang.value),
+      );
+    }
+    if (positive.present) {
+      map['positive'] = Variable<int>(positive.value);
+    }
+    if (negative.present) {
+      map['negative'] = Variable<int>(negative.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardStatsCompanion(')
+          ..write('cardId: $cardId, ')
+          ..write('fromLang: $fromLang, ')
+          ..write('toLang: $toLang, ')
+          ..write('positive: $positive, ')
+          ..write('negative: $negative, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _memoryThresholdMeta = const VerificationMeta(
+    'memoryThreshold',
+  );
+  @override
+  late final GeneratedColumn<int> memoryThreshold = GeneratedColumn<int>(
+    'memory_threshold',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, memoryThreshold];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Setting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('memory_threshold')) {
+      context.handle(
+        _memoryThresholdMeta,
+        memoryThreshold.isAcceptableOrUnknown(
+          data['memory_threshold']!,
+          _memoryThresholdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_memoryThresholdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Setting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Setting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      memoryThreshold: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}memory_threshold'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class Setting extends DataClass implements Insertable<Setting> {
+  final int id;
+  final int memoryThreshold;
+  const Setting({required this.id, required this.memoryThreshold});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['memory_threshold'] = Variable<int>(memoryThreshold);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(
+      id: Value(id),
+      memoryThreshold: Value(memoryThreshold),
+    );
+  }
+
+  factory Setting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Setting(
+      id: serializer.fromJson<int>(json['id']),
+      memoryThreshold: serializer.fromJson<int>(json['memoryThreshold']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'memoryThreshold': serializer.toJson<int>(memoryThreshold),
+    };
+  }
+
+  Setting copyWith({int? id, int? memoryThreshold}) => Setting(
+    id: id ?? this.id,
+    memoryThreshold: memoryThreshold ?? this.memoryThreshold,
+  );
+  Setting copyWithCompanion(SettingsCompanion data) {
+    return Setting(
+      id: data.id.present ? data.id.value : this.id,
+      memoryThreshold: data.memoryThreshold.present
+          ? data.memoryThreshold.value
+          : this.memoryThreshold,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Setting(')
+          ..write('id: $id, ')
+          ..write('memoryThreshold: $memoryThreshold')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, memoryThreshold);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Setting &&
+          other.id == this.id &&
+          other.memoryThreshold == this.memoryThreshold);
+}
+
+class SettingsCompanion extends UpdateCompanion<Setting> {
+  final Value<int> id;
+  final Value<int> memoryThreshold;
+  const SettingsCompanion({
+    this.id = const Value.absent(),
+    this.memoryThreshold = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    this.id = const Value.absent(),
+    required int memoryThreshold,
+  }) : memoryThreshold = Value(memoryThreshold);
+  static Insertable<Setting> custom({
+    Expression<int>? id,
+    Expression<int>? memoryThreshold,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (memoryThreshold != null) 'memory_threshold': memoryThreshold,
+    });
+  }
+
+  SettingsCompanion copyWith({Value<int>? id, Value<int>? memoryThreshold}) {
+    return SettingsCompanion(
+      id: id ?? this.id,
+      memoryThreshold: memoryThreshold ?? this.memoryThreshold,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (memoryThreshold.present) {
+      map['memory_threshold'] = Variable<int>(memoryThreshold.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('memoryThreshold: $memoryThreshold')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDb extends GeneratedDatabase {
   _$AppDb(QueryExecutor e) : super(e);
   $AppDbManager get managers => $AppDbManager(this);
   late final $LecturesTable lectures = $LecturesTable(this);
   late final $CardsTable cards = $CardsTable(this);
+  late final $CardStatsTable cardStats = $CardStatsTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [lectures, cards];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    lectures,
+    cards,
+    cardStats,
+    settings,
+  ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
@@ -549,6 +1128,13 @@ abstract class _$AppDb extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('cards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cards',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('card_stats', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -813,6 +1399,24 @@ final class $$CardsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$CardStatsTable, List<CardStat>>
+  _cardStatsRefsTable(_$AppDb db) => MultiTypedResultKey.fromTable(
+    db.cardStats,
+    aliasName: 'cards__id__card_stats__card_id',
+  );
+
+  $$CardStatsTableProcessedTableManager get cardStatsRefs {
+    final manager = $$CardStatsTableTableManager(
+      $_db,
+      $_db.cardStats,
+    ).filter((f) => f.cardId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_cardStatsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CardsTableFilterComposer extends Composer<_$AppDb, $CardsTable> {
@@ -864,6 +1468,31 @@ class $$CardsTableFilterComposer extends Composer<_$AppDb, $CardsTable> {
           ),
     );
     return composer;
+  }
+
+  Expression<bool> cardStatsRefs(
+    Expression<bool> Function($$CardStatsTableFilterComposer f) f,
+  ) {
+    final $$CardStatsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cardStats,
+      getReferencedColumn: (t) => t.cardId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardStatsTableFilterComposer(
+            $db: $db,
+            $table: $db.cardStats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -961,6 +1590,31 @@ class $$CardsTableAnnotationComposer extends Composer<_$AppDb, $CardsTable> {
     );
     return composer;
   }
+
+  Expression<T> cardStatsRefs<T extends Object>(
+    Expression<T> Function($$CardStatsTableAnnotationComposer a) f,
+  ) {
+    final $$CardStatsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cardStats,
+      getReferencedColumn: (t) => t.cardId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardStatsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cardStats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CardsTableTableManager
@@ -976,7 +1630,7 @@ class $$CardsTableTableManager
           $$CardsTableUpdateCompanionBuilder,
           (VocabCard, $$CardsTableReferences),
           VocabCard,
-          PrefetchHooks Function({bool lectureId})
+          PrefetchHooks Function({bool lectureId, bool cardStatsRefs})
         > {
   $$CardsTableTableManager(_$AppDb db, $CardsTable table)
     : super(
@@ -1025,10 +1679,10 @@ class $$CardsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({lectureId = false}) {
+          prefetchHooksCallback: ({lectureId = false, cardStatsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (cardStatsRefs) db.cardStats],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -1061,7 +1715,24 @@ class $$CardsTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (cardStatsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      VocabCard,
+                      $CardsTable,
+                      CardStat,
+                      $CardStatsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CardsTableReferences
+                          ._cardStatsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CardsTableReferences(db, table, p0).cardStatsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'card_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -1081,7 +1752,457 @@ typedef $$CardsTableProcessedTableManager =
       $$CardsTableUpdateCompanionBuilder,
       (VocabCard, $$CardsTableReferences),
       VocabCard,
-      PrefetchHooks Function({bool lectureId})
+      PrefetchHooks Function({bool lectureId, bool cardStatsRefs})
+    >;
+typedef $$CardStatsTableCreateCompanionBuilder = CardStatsCompanion Function({
+  required int cardId,
+  required Lang fromLang,
+  required Lang toLang,
+  Value<int> positive,
+  Value<int> negative,
+  Value<int> rowid,
+});
+typedef $$CardStatsTableUpdateCompanionBuilder = CardStatsCompanion Function({
+  Value<int> cardId,
+  Value<Lang> fromLang,
+  Value<Lang> toLang,
+  Value<int> positive,
+  Value<int> negative,
+  Value<int> rowid,
+});
+
+final class $$CardStatsTableReferences
+    extends BaseReferences<_$AppDb, $CardStatsTable, CardStat> {
+  $$CardStatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CardsTable _cardIdTable(_$AppDb db) =>
+      db.cards.createAlias('card_stats__card_id__cards__id');
+
+  $$CardsTableProcessedTableManager get cardId {
+    final $_column = $_itemColumn<int>('card_id')!;
+
+    final manager = $$CardsTableTableManager(
+      $_db,
+      $_db.cards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_cardIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CardStatsTableFilterComposer
+    extends Composer<_$AppDb, $CardStatsTable> {
+  $$CardStatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<Lang, Lang, String> get fromLang =>
+      $composableBuilder(
+        column: $table.fromLang,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<Lang, Lang, String> get toLang =>
+      $composableBuilder(
+        column: $table.toLang,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get positive => $composableBuilder(
+    column: $table.positive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get negative => $composableBuilder(
+    column: $table.negative,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CardsTableFilterComposer get cardId {
+    final $$CardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableFilterComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CardStatsTableOrderingComposer
+    extends Composer<_$AppDb, $CardStatsTable> {
+  $$CardStatsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get fromLang => $composableBuilder(
+    column: $table.fromLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toLang => $composableBuilder(
+    column: $table.toLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get positive => $composableBuilder(
+    column: $table.positive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get negative => $composableBuilder(
+    column: $table.negative,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CardsTableOrderingComposer get cardId {
+    final $$CardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CardStatsTableAnnotationComposer
+    extends Composer<_$AppDb, $CardStatsTable> {
+  $$CardStatsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<Lang, String> get fromLang =>
+      $composableBuilder(column: $table.fromLang, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Lang, String> get toLang =>
+      $composableBuilder(column: $table.toLang, builder: (column) => column);
+
+  GeneratedColumn<int> get positive =>
+      $composableBuilder(column: $table.positive, builder: (column) => column);
+
+  GeneratedColumn<int> get negative =>
+      $composableBuilder(column: $table.negative, builder: (column) => column);
+
+  $$CardsTableAnnotationComposer get cardId {
+    final $$CardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CardStatsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDb,
+          $CardStatsTable,
+          CardStat,
+          $$CardStatsTableFilterComposer,
+          $$CardStatsTableOrderingComposer,
+          $$CardStatsTableAnnotationComposer,
+          $$CardStatsTableCreateCompanionBuilder,
+          $$CardStatsTableUpdateCompanionBuilder,
+          (CardStat, $$CardStatsTableReferences),
+          CardStat,
+          PrefetchHooks Function({bool cardId})
+        > {
+  $$CardStatsTableTableManager(_$AppDb db, $CardStatsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CardStatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CardStatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CardStatsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> cardId = const Value.absent(),
+                Value<Lang> fromLang = const Value.absent(),
+                Value<Lang> toLang = const Value.absent(),
+                Value<int> positive = const Value.absent(),
+                Value<int> negative = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardStatsCompanion(
+                cardId: cardId,
+                fromLang: fromLang,
+                toLang: toLang,
+                positive: positive,
+                negative: negative,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int cardId,
+                required Lang fromLang,
+                required Lang toLang,
+                Value<int> positive = const Value.absent(),
+                Value<int> negative = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardStatsCompanion.insert(
+                cardId: cardId,
+                fromLang: fromLang,
+                toLang: toLang,
+                positive: positive,
+                negative: negative,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CardStatsTable, CardStat>(table),
+                  $$CardStatsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({cardId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (cardId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.cardId,
+                        referencedTable: $$CardStatsTableReferences
+                            ._cardIdTable(db),
+                        referencedColumn: $$CardStatsTableReferences
+                            ._cardIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CardStatsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDb,
+      $CardStatsTable,
+      CardStat,
+      $$CardStatsTableFilterComposer,
+      $$CardStatsTableOrderingComposer,
+      $$CardStatsTableAnnotationComposer,
+      $$CardStatsTableCreateCompanionBuilder,
+      $$CardStatsTableUpdateCompanionBuilder,
+      (CardStat, $$CardStatsTableReferences),
+      CardStat,
+      PrefetchHooks Function({bool cardId})
+    >;
+typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
+  Value<int> id,
+  required int memoryThreshold,
+});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<int> id,
+  Value<int> memoryThreshold,
+});
+
+class $$SettingsTableFilterComposer extends Composer<_$AppDb, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get memoryThreshold => $composableBuilder(
+    column: $table.memoryThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDb, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get memoryThreshold => $composableBuilder(
+    column: $table.memoryThreshold,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDb, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get memoryThreshold => $composableBuilder(
+    column: $table.memoryThreshold,
+    builder: (column) => column,
+  );
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDb,
+          $SettingsTable,
+          Setting,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (Setting, BaseReferences<_$AppDb, $SettingsTable, Setting>),
+          Setting,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDb db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> memoryThreshold = const Value.absent(),
+          }) => SettingsCompanion(id: id, memoryThreshold: memoryThreshold),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int memoryThreshold,
+              }) => SettingsCompanion.insert(
+                id: id,
+                memoryThreshold: memoryThreshold,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, Setting>(table),
+                  BaseReferences<_$AppDb, $SettingsTable, Setting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDb,
+      $SettingsTable,
+      Setting,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (Setting, BaseReferences<_$AppDb, $SettingsTable, Setting>),
+      Setting,
+      PrefetchHooks Function()
     >;
 
 class $AppDbManager {
@@ -1091,4 +2212,8 @@ class $AppDbManager {
       $$LecturesTableTableManager(_db, _db.lectures);
   $$CardsTableTableManager get cards =>
       $$CardsTableTableManager(_db, _db.cards);
+  $$CardStatsTableTableManager get cardStats =>
+      $$CardStatsTableTableManager(_db, _db.cardStats);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
 }

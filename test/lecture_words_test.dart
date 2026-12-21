@@ -1,6 +1,7 @@
 import 'package:pandarin/db.dart';
 import 'package:pandarin/screens/lecture_words.dart';
 import 'package:pandarin/ui/theme.dart';
+import 'package:pandarin/ui/tokens.dart';
 import 'package:pandarin/ui/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,20 +20,23 @@ class Harness {
   final saved = <Saved>[];
   final removed = <int>[];
 
-  Widget app(List<VocabCard> data) => MaterialApp(
+  Widget app(List<VocabCard> data, Map<int, int> scores) => MaterialApp(
         theme: buildTheme(),
         home: LectureWordsScreen(
           lecture: Lecture(id: 1, name: 'Greetings'),
           cards: Stream.value(data),
+          scores: Stream.value(scores),
+          threshold: Stream.value(80),
           onSave: (d, {id}) async => saved.add((d.german, d.pinyin, d.hanzi, id)),
           onRemove: (id) async => removed.add(id),
         ),
       );
 }
 
-Future<Harness> pumpWords(WidgetTester t, [List<VocabCard>? data]) async {
+Future<Harness> pumpWords(WidgetTester t,
+    [List<VocabCard>? data, Map<int, int> scores = const {}]) async {
   final h = Harness();
-  await t.pumpWidget(h.app(data ?? cards));
+  await t.pumpWidget(h.app(data ?? cards, scores));
   await t.pump();
   return h;
 }
@@ -57,6 +61,19 @@ void main() {
     for (final s in ['你好', 'nǐ hǎo', 'Hallo', '谢谢', 'xièxie', 'Danke']) {
       expect(find.text(s), findsOneWidget);
     }
+  });
+
+  testWidgets('score is green only above the threshold', (t) async {
+    Color? color(String s) => t.widget<Text>(find.text(s)).style?.color;
+
+    await pumpWords(t, cards, {1: 81, 2: 80});
+    expect(color('81%'), AppColors.successText);
+    expect(color('80%'), AppColors.errorText);
+  });
+
+  testWidgets('unpractised words show no score', (t) async {
+    await pumpWords(t);
+    expect(find.textContaining('%'), findsNothing);
   });
 
   testWidgets('singular count and empty state', (t) async {

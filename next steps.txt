@@ -1,0 +1,44 @@
+Yes. Add a `workflow_dispatch` trigger to your workflow, and use a matrix to run the build and publish for every target.
+
+```yaml
+name: Build and Publish
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: ubuntu-latest
+          - target: windows-x64
+            os: windows-latest
+          - target: macos-arm64
+            os: macos-14
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: ./build.sh ${{ matrix.target }}
+
+      - name: Publish
+        run: ./publish.sh ${{ matrix.target }}
+        env:
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+```
+
+To start it:
+
+- **In the browser:** Go to the Actions tab, pick the workflow in the left sidebar, click **Run workflow**, choose a branch, and confirm.
+- **From the command line:** `gh workflow run "Build and Publish" --ref main`
+
+Some things to keep in mind:
+
+- The workflow file must be on the default branch before the manual trigger appears.
+- `fail-fast: false` keeps one failing target from cancelling the others.
+- If you want to pick targets at run time, add an input under `workflow_dispatch` and filter the matrix with `fromJSON(inputs.targets)`.
+- Publishing usually needs credentials, so store them as repository secrets, as in the `PUBLISH_TOKEN` example above.
