@@ -42,6 +42,8 @@ class App extends StatelessWidget {
           session: session,
           onExit: () => Navigator.pop(context),
           onFinished: (session) => _openSummary(context, session),
+          onResult: (id, correct) =>
+              db.recordResult(id, session.direction, correct),
         ),
       );
 
@@ -63,6 +65,8 @@ class App extends StatelessWidget {
           onOpenLectures: () => _openLectures(context),
           onImport: () => importLectures(context, db),
           onExport: () => _openExport(context),
+          threshold: db.watchThreshold(),
+          onThreshold: db.setThreshold,
         ),
       );
 
@@ -90,6 +94,8 @@ class App extends StatelessWidget {
         (_) => LectureWordsScreen(
           lecture: lecture,
           cards: db.watchCards(lecture.id),
+          scores: db.watchScores(lecture.id),
+          threshold: db.watchThreshold(),
           onSave: (draft, {id}) => db.saveCard(lecture.id, draft, id: id),
           onRemove: db.removeCard,
         ),

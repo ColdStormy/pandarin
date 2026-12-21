@@ -88,7 +88,7 @@ Shown at the end of a learning session.
 ### 4. Settings
 
 - A button "Organize lectures" that leads to the Organize lectures screen.
-- More settings are to be defined later (the prototype shows a placeholder).
+- "Memory threshold": a slider (0-95%, default 80%) for the colour of the word statistics.
 
 ### 5. Organize lectures
 
@@ -104,6 +104,7 @@ Opened by tapping a lecture. Shows the list of vocabulary of that lecture (hanzi
 
 - Tap a row: edit the word in a modal dialog (German, Pinyin, Hanzi). Save is only possible when all three fields are filled.
 - Trash icon in the row: remove the word.
+- Left of the trash icon: the share of correct answers over all directions, once the word was practised. Green if above the memory threshold, otherwise red.
 - Floating action button ("Add word", bottom right): opens the same dialog, empty, to add a new card to this lecture.
 
 ### 7. Adding a lecture
@@ -121,6 +122,7 @@ These were not in the original description. Confirm or change them:
 - **Right/wrong rule**: a card counts as right if the answer is eventually typed correctly (including after a retry) and as wrong only if the answer was revealed. A hint does not affect the result.
 - **Answer checking** (Pinyin and German answers): case-insensitive, ignores spaces, apostrophes and basic punctuation, and ignores tone marks and diacritics (so `ni hao` matches `nǐ hǎo`). Hanzi answers are compared exactly (Simplified characters).
 - A card that has already been answered or revealed cannot be skipped.
+- **Statistics** are stored per card and direction: a correct answer is positive; a reveal or a skip is negative; a wrong try alone does not count.
 - Skipping moves the card to the end of the deck and does not count as done.
 
 ## Design tokens (from the prototype)

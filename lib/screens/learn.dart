@@ -20,11 +20,15 @@ class LearnScreen extends StatefulWidget {
     required this.session,
     required this.onExit,
     required this.onFinished,
+    required this.onResult,
   });
 
   final Session session;
   final VoidCallback onExit;
   final ValueChanged<Session> onFinished;
+
+  /// Called once a card is answered or revealed, and on every skip.
+  final void Function(int cardId, bool correct) onResult;
 
   @override
   State<LearnScreen> createState() => _LearnScreenState();
@@ -93,7 +97,8 @@ class _LearnScreenState extends State<LearnScreen> {
     setState(() => leaving = dir);
     _timer?.cancel();
     _timer = Timer(SwipeCard.duration, () {
-      session.skip();
+      final id = session.current!.id;
+      if (session.skip()) widget.onResult(id, false);
       _resetCard();
     });
   }
@@ -104,14 +109,17 @@ class _LearnScreenState extends State<LearnScreen> {
     if (phase == _Phase.correct) return;
     if (phase == _Phase.revealed) return _advance();
 
+    final id = session.current!.id;
     final text = controller.text.trim();
     if (phase == _Phase.wrong && (text.isEmpty || text == lastAttempt)) {
       setState(session.reveal);
+      widget.onResult(id, false);
       return;
     }
     if (text.isEmpty) return;
 
     if (session.submit(text)) {
+      widget.onResult(id, true);
       setState(() {});
       _timer?.cancel();
       _timer = Timer(const Duration(milliseconds: 1200), _advance);

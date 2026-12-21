@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'session.dart';
+
 part 'db.g.dart';
 
 class Lectures extends Table {
@@ -17,6 +19,28 @@ class Cards extends Table {
   TextColumn get german => text()();
   TextColumn get pinyin => text()();
   TextColumn get hanzi => text()();
+}
+
+/// How often a card was answered right or missed, per direction.
+class CardStats extends Table {
+  IntColumn get cardId =>
+      integer().references(Cards, #id, onDelete: KeyAction.cascade)();
+  TextColumn get fromLang => textEnum<Lang>()();
+  TextColumn get toLang => textEnum<Lang>()();
+  IntColumn get positive => integer().withDefault(const Constant(0))();
+  IntColumn get negative => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {cardId, fromLang, toLang};
+}
+
+/// Holds at most one row, with id 0.
+class Settings extends Table {
+  IntColumn get id => integer()();
+  IntColumn get memoryThreshold => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 /// A card not yet stored. All three fields are required (trimmed, non-empty).
@@ -43,12 +67,12 @@ class CardDraft {
 
 typedef LectureInfo = ({Lecture lecture, int cardCount});
 
-@DriftDatabase(tables: [Lectures, Cards])
+@DriftDatabase(tables: [Lectures, Cards, CardStats, Settings])
 class AppDb extends _$AppDb {
   AppDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'vocab'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +85,10 @@ class AppDb extends _$AppDb {
           }
           // Only v2 still has the description column; a v1 upgrade created the table without it.
           if (from == 2) await m.dropColumn(lectures, 'description');
+          if (from < 4) {
+            await m.createTable(cardStats);
+            await m.createTable(settings);
+          }
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
@@ -90,7 +118,7 @@ class AppDb extends _$AppDb {
   }
 
   /// Creates the lecture [name], or replaces the cards of the existing one
-  /// with that name (keeping its id).
+  /// with that name (keeping its id). Unchanged cards keep their statistics.
   Future<void> importLecture(String name, List<CardDraft> drafts) {
     name = name.trim();
     return transaction(() async {
@@ -102,8 +130,24 @@ class AppDb extends _$AppDb {
         await createLecture(name, drafts);
         return;
       }
+      // Deleting the cards cascades to their statistics, so read them first.
+      final old = await cardsFor(existing.id);
+      final stats = await (select(cardStats)
+            ..where((s) => s.cardId.isIn([for (final c in old) c.id])))
+          .get();
       await (delete(cards)..where((c) => c.lectureId.equals(existing.id))).go();
       await _insertCards(existing.id, drafts);
+
+      final unclaimed = await cardsFor(existing.id);
+      for (final o in old) {
+        final i = unclaimed.indexWhere((c) =>
+            c.german == o.german && c.pinyin == o.pinyin && c.hanzi == o.hanzi);
+        if (i < 0) continue;
+        final id = unclaimed.removeAt(i).id;
+        for (final s in stats.where((s) => s.cardId == o.id)) {
+          await into(cardStats).insert(s.copyWith(cardId: id));
+        }
+      }
     });
   }
 
@@ -128,6 +172,51 @@ class AppDb extends _$AppDb {
 
   Future<void> removeCard(int id) =>
       (delete(cards)..where((c) => c.id.equals(id))).go();
+
+  /// Counts one answer for the card in direction [d].
+  Future<void> recordResult(int cardId, Direction d, bool correct) {
+    final positive = correct ? 1 : 0, negative = correct ? 0 : 1;
+    return into(cardStats).insert(
+      CardStatsCompanion.insert(
+        cardId: cardId,
+        fromLang: d.from,
+        toLang: d.to,
+        positive: Value(positive),
+        negative: Value(negative),
+      ),
+      onConflict: DoUpdate((old) => CardStatsCompanion.custom(
+            positive: old.positive + Constant(positive),
+            negative: old.negative + Constant(negative),
+          )),
+    );
+  }
+
+  /// Percentage of right answers over all directions, by card id.
+  /// Cards that were never practised are absent.
+  Stream<Map<int, int>> watchScores(int lectureId) {
+    final positive = cardStats.positive.sum();
+    final negative = cardStats.negative.sum();
+    final q = select(cardStats).join(
+        [innerJoin(cards, cards.id.equalsExp(cardStats.cardId))])
+      ..where(cards.lectureId.equals(lectureId))
+      ..addColumns([positive, negative])
+      ..groupBy([cardStats.cardId]);
+    return q.watch().map((rows) => {
+          for (final r in rows)
+            r.read(cardStats.cardId)!:
+                (100 * r.read(positive)! / (r.read(positive)! + r.read(negative)!))
+                    .round(),
+        });
+  }
+
+  /// A word's score must be above this to count as memorised.
+  Stream<int> watchThreshold() => select(settings)
+      .watchSingleOrNull()
+      .map((s) => s?.memoryThreshold ?? 80);
+
+  Future<void> setThreshold(int percent) => into(settings).insertOnConflictUpdate(
+      SettingsCompanion.insert(
+          id: const Value(0), memoryThreshold: percent));
 
   /// Cards of one lecture, or of all lectures when [lectureId] is null.
   Future<List<VocabCard>> cardsFor(int? lectureId) => _cards(lectureId).get();
