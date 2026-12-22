@@ -95,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
           FutureBuilder<String>(
             future: version,
             builder: (context, snap) => snap.hasData
-                ? Text('Version ${snap.data}',
+                ? Text('Pandarin Version ${snap.data}',
                     textAlign: TextAlign.center, style: AppText.caption)
                 : const SizedBox.shrink(),
           ),

@@ -41,8 +41,8 @@ void main() {
   testWidgets('shows the version at the bottom', (t) async {
     await t.pumpWidget(MaterialApp(theme: buildTheme(), home: _screen()));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Version 1.2.3'), 200);
-    expect(find.text('Version 1.2.3'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Pandarin Version 1.2.3'), 200);
+    expect(find.text('Pandarin Version 1.2.3'), findsOneWidget);
   });
 
   testWidgets('tapping the tile calls onOpenLectures', (t) async {
