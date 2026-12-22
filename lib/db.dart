@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -106,10 +107,23 @@ class AppDb extends _$AppDb {
       ..addColumns([count])
       ..groupBy([lectures.id])
       ..orderBy([OrderingTerm.asc(lectures.id)]);
+    // Sorted here: SQLite cannot compare numbers inside names.
     return q.watch().map((rows) => [
           for (final r in rows)
             (lecture: r.readTable(lectures), cardCount: r.read(count) ?? 0),
-        ]);
+        ]..sort((a, b) => _compareNames(a.lecture.name, b.lecture.name)));
+  }
+
+  /// Alphanumerical: ignores case, puts "Lesson 2" before "Lesson 10" and
+  /// sorts umlauts with their base letter.
+  static int _compareNames(String a, String b) {
+    String fold(String s) => s
+        .toLowerCase()
+        .replaceAll('ä', 'a')
+        .replaceAll('ö', 'o')
+        .replaceAll('ü', 'u')
+        .replaceAll('ß', 'ss');
+    return compareNatural(fold(a), fold(b));
   }
 
   /// Creates the lecture and its cards in one transaction; returns the lecture id.
