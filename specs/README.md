@@ -136,6 +136,7 @@ These were not in the original description. Confirm or change them:
 - UI text is in English.
 - **Right/wrong rule**: a card counts as right if the answer is eventually typed correctly (including after a retry) and as wrong only if the answer was revealed. A hint does not affect the result.
 - **Answer checking** (Pinyin and German answers): case-insensitive, ignores spaces, apostrophes and basic punctuation, and ignores tone marks and diacritics (so `ni hao` matches `nǐ hǎo`). Hanzi answers are compared exactly (Simplified characters).
+- **Alternatives**: a field with several translations separated by slashes, commas or semicolons (e.g. `Mitschüler/Kommilitone`) accepts any one of them, or all of them as written. Notes in parentheses are optional.
 - A card that has already been answered or revealed cannot be skipped.
 - **Statistics** are stored per card and direction: a correct answer is positive; a reveal or a skip is negative; a wrong try alone does not count.
 - Skipping moves the card to the end of the deck and does not count as done.
