@@ -105,6 +105,8 @@ Shown at the end of a learning session.
 
 ### 5. Organize lectures
 
+Every list of lectures is in alphanumerical order: case is ignored and "Lesson 2" comes before "Lesson 10".
+
 - A list of all lectures. Each lecture can be opened, renamed or deleted.
   - Tap a lecture: opens the Lecture words screen.
   - Pencil icon: rename, in a dialog.

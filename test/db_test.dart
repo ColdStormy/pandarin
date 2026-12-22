@@ -19,7 +19,7 @@ void main() {
 
     var l = await d.watchLectures().first;
     expect([for (final x in l) (x.lecture.name, x.cardCount)],
-        [('Greetings', 2), ('Empty', 0)]);
+        [('Empty', 0), ('Greetings', 2)]);
 
     await d.renameLecture(b, 'Numbers');
     await d.saveCard(b, CardDraft('eins', 'yī', '一'));
@@ -37,6 +37,15 @@ void main() {
     expect((await d.cardsFor(null)).single.hanzi, '一'); // a's cards cascaded
     l = await d.watchLectures().first;
     expect([for (final x in l) (x.lecture.name, x.cardCount)], [('Numbers', 1)]);
+  });
+
+  test('lectures are listed in alphanumerical order', () async {
+    for (final name in ['Lesson 10', 'zoo', 'Übung', 'lesson 2', 'Animals']) {
+      await d.createLecture(name, []);
+    }
+    final l = await d.watchLectures().first;
+    expect([for (final x in l) x.lecture.name],
+        ['Animals', 'lesson 2', 'Lesson 10', 'Übung', 'zoo']);
   });
 
   test('importLecture creates, then replaces cards of the same name', () async {
