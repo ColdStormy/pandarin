@@ -102,6 +102,7 @@ Shown at the end of a learning session.
 - A button "Organize lectures" that leads to the Organize lectures screen.
 - "Memory threshold": a slider (0-95%, default 80%) for the colour of the word statistics and for the Memory switch on Home.
 - "Minimum answers": a slider (1-10, default 3), the answers a card needs before it can count as memorised.
+- At the bottom, in small muted text: the app version, taken from `pubspec.yaml`.
 
 ### 5. Organize lectures
 

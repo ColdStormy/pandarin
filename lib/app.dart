@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'db.dart';
 import 'lecture_files.dart';
@@ -81,6 +82,7 @@ class App extends StatelessWidget {
           onThreshold: db.setThreshold,
           minAnswers: db.watchMinAnswers(),
           onMinAnswers: db.setMinAnswers,
+          version: PackageInfo.fromPlatform().then((info) => info.version),
         ),
       );
 

@@ -18,6 +18,7 @@ SettingsScreen _screen({
       onThreshold: onThreshold ?? (_) {},
       minAnswers: Stream.value(3),
       onMinAnswers: onMinAnswers ?? (_) {},
+      version: Future.value('1.2.3'),
     );
 
 void main() {
@@ -35,6 +36,13 @@ void main() {
     expect(find.text('LEARNING'), findsOneWidget);
     expect(find.text('Memory threshold'), findsOneWidget);
     expect(find.text('80%'), findsOneWidget);
+  });
+
+  testWidgets('shows the version at the bottom', (t) async {
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: _screen()));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Version 1.2.3'), 200);
+    expect(find.text('Version 1.2.3'), findsOneWidget);
   });
 
   testWidgets('tapping the tile calls onOpenLectures', (t) async {

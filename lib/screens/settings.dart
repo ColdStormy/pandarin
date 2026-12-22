@@ -14,6 +14,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onThreshold,
     required this.minAnswers,
     required this.onMinAnswers,
+    required this.version,
   });
 
   final VoidCallback onOpenLectures, onImport, onExport;
@@ -21,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
   final ValueChanged<int> onThreshold;
   final Stream<int> minAnswers;
   final ValueChanged<int> onMinAnswers;
+  final Future<String> version;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,8 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.s, AppSpace.page, 0),
+        padding: EdgeInsets.fromLTRB(AppSpace.page, AppSpace.s, AppSpace.page,
+            AppSpace.l + MediaQuery.paddingOf(context).bottom),
         children: [
           const Padding(padding: heading, child: SectionLabel('Lectures')),
           const SizedBox(height: AppSpace.s),
@@ -86,6 +89,14 @@ class SettingsScreen extends StatelessWidget {
                     divisions: 9,
                     onChanged: onMinAnswers,
                   )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(height: AppSpace.xl),
+          FutureBuilder<String>(
+            future: version,
+            builder: (context, snap) => snap.hasData
+                ? Text('Version ${snap.data}',
+                    textAlign: TextAlign.center, style: AppText.caption)
                 : const SizedBox.shrink(),
           ),
         ],
