@@ -109,8 +109,8 @@ Every list of lectures is in alphanumerical order: case is ignored and "Lesson 2
 
 - A list of all lectures. Each lecture can be opened, renamed or deleted.
   - Tap a lecture: opens the Lecture words screen.
-  - Pencil icon: rename, in a dialog.
-  - Trash icon: delete, with a confirmation dialog that says how many words will be removed.
+  - Pencil icon: rename, in a dialog. The dialog also has a "Delete lecture" button.
+  - Hold a row: selects it (see "Deleting").
 - An action button ("New lecture", floating, bottom right) creates a new lecture and opens the Adding a lecture screen.
 
 ### 6. Lecture words
@@ -118,9 +118,16 @@ Every list of lectures is in alphanumerical order: case is ignored and "Lesson 2
 Opened by tapping a lecture. Shows the list of vocabulary of that lecture (hanzi, pinyin, German per row).
 
 - Tap a row: edit the word in a modal dialog (German, Pinyin, Hanzi). Save is only possible when all three fields are filled.
-- Trash icon in the row: remove the word.
-- Left of the trash icon: the share of correct answers over all directions, once the word was practised. Green if above the memory threshold, otherwise red.
+- The edit dialog also has a "Delete word" button.
+- Hold a row: selects it (see "Deleting").
+- At the end of the row: the share of correct answers over all directions, once the word was practised. Green if above the memory threshold, otherwise red.
 - Floating action button ("Add word", bottom right): opens the same dialog, empty, to add a new card to this lecture.
+
+#### Deleting (lectures and words)
+
+- Rows have no delete button, to prevent accidents. Deleting always asks for confirmation; for lectures the dialog says how many words will be removed.
+- Holding a row starts a selection; tapping rows adds or removes them. The top bar shows the count and a button to cancel; going back also cancels.
+- While something is selected, a floating "Delete" button replaces the usual one. Lists scroll far enough that no row stays under it.
 
 ### 7. Adding a lecture
 

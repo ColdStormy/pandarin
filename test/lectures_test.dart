@@ -110,27 +110,90 @@ void main() {
     expect(find.text('Rename lecture'), findsNothing);
   });
 
-  testWidgets('delete: names the words, cancel and confirm', (t) async {
+  testWidgets('rows have no delete button of their own', (t) async {
+    await pumpLectures(t);
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
+  });
+
+  testWidgets('delete from the editor: names the words, cancel and confirm',
+      (t) async {
     final h = await pumpLectures(t);
-    await openDialog(t, 'Delete Lecture A');
+    await openDialog(t, 'Rename Lecture A');
+    await t.tap(find.text('Delete lecture'));
+    await t.pumpAndSettle();
     expect(find.text('Delete “Lecture A”?'), findsOneWidget);
     expect(find.text('This also removes its 2 words. This cannot be undone.'),
         findsOneWidget);
 
-    await t.tap(find.text('Cancel'));
+    await t.tap(find.text('Cancel').last);
     await t.pumpAndSettle();
     expect(h.deleted, isEmpty);
+    expect(find.text('Rename lecture'), findsOneWidget);
 
-    await openDialog(t, 'Delete Lecture A');
+    await t.tap(find.text('Delete lecture'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Delete'));
     await t.pumpAndSettle();
     expect(h.deleted, [1]);
-    expect(find.text('Delete “Lecture A”?'), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('delete: lecture without words has a short message', (t) async {
     await pumpLectures(t);
-    await openDialog(t, 'Delete Empty');
+    await openDialog(t, 'Rename Empty');
+    await t.tap(find.text('Delete lecture'));
+    await t.pumpAndSettle();
     expect(find.text('This cannot be undone.'), findsOneWidget);
+  });
+
+  testWidgets('holding selects several, Delete removes them', (t) async {
+    final h = await pumpLectures(t);
+    await t.longPress(find.text('Lecture A'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lecture B'));
+    await t.pumpAndSettle();
+    expect(h.opened, isEmpty);
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.text('New lecture'), findsNothing);
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete 2 lectures?'), findsOneWidget);
+    expect(find.text('This also removes their 3 words. This cannot be undone.'),
+        findsOneWidget);
+    await t.tap(find.text('Delete').last);
+    await t.pumpAndSettle();
+    expect(h.deleted, [1, 2]);
+    expect(find.text('Organize lectures'), findsOneWidget);
+  });
+
+  testWidgets('selection ends by deselecting, closing or going back', (t) async {
+    await pumpLectures(t);
+    for (final leave in <Future<void> Function()>[
+      () => t.tap(find.text('Lecture A')),
+      () => t.tap(find.byTooltip('Cancel selection')),
+      () => t.binding.handlePopRoute(),
+    ]) {
+      await t.longPress(find.text('Lecture A'));
+      await t.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+      await leave();
+      await t.pumpAndSettle();
+      expect(find.text('New lecture'), findsOneWidget);
+    }
+  });
+
+  testWidgets('the last row scrolls clear of the Delete button', (t) async {
+    t.view.padding = const FakeViewPadding(bottom: 100);
+    addTearDown(t.view.reset);
+    await pumpLectures(
+        t, [for (var i = 1; i <= 20; i++) lecture(i, 'L$i', 0)]);
+    await t.longPress(find.text('L1'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView), const Offset(0, -3000));
+    await t.pumpAndSettle();
+    expect(t.getBottomLeft(find.text('L20')).dy,
+        lessThan(t.getTopLeft(find.byType(FloatingActionButton)).dy));
   });
 }
