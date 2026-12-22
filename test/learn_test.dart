@@ -214,6 +214,20 @@ void main() {
     expect(find.text('Show hint'), findsOneWidget);
   });
 
+  testWidgets('tapping the revealed hint hides it again', (t) async {
+    await pumpLearn(t);
+    await t.tap(find.text('Show hint'));
+    await t.pump();
+    await t.tap(find.text('nǐ hǎo'));
+    await t.pump();
+    expect(find.text('HINT · PINYIN'), findsNothing);
+    expect(find.text('nǐ hǎo'), findsNothing);
+
+    await t.tap(find.text('Show hint'));
+    await t.pump();
+    expect(find.text('nǐ hǎo'), findsOneWidget);
+  });
+
   testWidgets('german to hanzi needs the exact characters', (t) async {
     final h = await pumpLearn(t, direction: Direction(Lang.german, Lang.hanzi));
     expect(find.text('Hallo'), findsOneWidget);

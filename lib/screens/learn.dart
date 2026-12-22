@@ -301,14 +301,26 @@ class _LearnScreenState extends State<LearnScreen> {
 
   Widget _hint(VocabCard card, _Phase phase) {
     if (hintShown) {
-      return Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('Hint · ${direction.hint.label}'.toUpperCase(),
-            style: AppText.labelCaps),
-        const SizedBox(height: 2),
-        Text(field(card, direction.hint),
-            textAlign: TextAlign.center,
-            style: AppText.forLang(direction.hint, 24, FontWeight.w500)),
-      ]);
+      // Tapping the revealed hint hides it again.
+      return Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.cardSmall),
+          onTap: () => setState(() => hintShown = false),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.l, vertical: AppSpace.s),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Hint · ${direction.hint.label}'.toUpperCase(),
+                  style: AppText.labelCaps),
+              const SizedBox(height: 2),
+              Text(field(card, direction.hint),
+                  textAlign: TextAlign.center,
+                  style: AppText.forLang(direction.hint, 24, FontWeight.w500)),
+            ]),
+          ),
+        ),
+      );
     }
     if (phase == _Phase.input || phase == _Phase.wrong) {
       return DashedBorder(
