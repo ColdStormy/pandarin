@@ -78,7 +78,7 @@ Entered when a session starts, using the settings from Home.
 
 - About 70% of the screen is a card.
   - Top, large font: the word in question.
-  - Middle: the hint area. A small, non-invasive button reveals a hint (the third language: Pinyin or Hanzi, or German if that is the third). The hint is shown between the question word and the input.
+  - Middle: the hint area. A small, non-invasive button reveals a hint (the third language: Pinyin or Hanzi, or German if that is the third). The hint is shown between the question word and the input; tapping it hides it again.
   - Below that, medium font: the answer input field.
   - Bottom of the card: the submit button.
 - The card can be swiped to either side to skip it. A skipped card goes to the **end of the deck**. (The prototype also has a small "Skip" button as a non-gesture alternative.)
