@@ -316,26 +316,85 @@ class AppFab extends StatelessWidget {
       {super.key,
       required this.label,
       required this.onPressed,
-      this.icon = Icons.add});
+      this.icon = Icons.add,
+      this.destructive = false});
 
   final String label;
   final VoidCallback onPressed;
   final IconData icon;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.fab),
-          boxShadow: const [AppShadow.fab],
+          boxShadow: destructive ? null : const [AppShadow.fab],
         ),
         child: FloatingActionButton.extended(
           heroTag: null, // several screens each have one
           onPressed: onPressed,
+          backgroundColor: destructive ? AppColors.destructive : null,
           icon: Icon(icon),
           label: Text(label),
         ),
       );
 }
+
+// ---- Deleting and selecting ------------------------------------------------
+
+/// Asks before deleting; true if the user confirmed.
+Future<bool> confirmDelete(
+    BuildContext context, String title, String message) async {
+  var confirmed = false;
+  await showAppDialog(
+      context,
+      AppDialog(
+        title: title,
+        content: Text(message,
+            style: AppText.body
+                .copyWith(height: 1.45, color: AppColors.textSecondary)),
+        confirmLabel: 'Delete',
+        destructive: true,
+        onConfirm: () => confirmed = true,
+      ));
+  return confirmed;
+}
+
+/// The delete button inside an editor dialog.
+class DeleteButton extends StatelessWidget {
+  const DeleteButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
+        icon: const Icon(Icons.delete_outline, size: 20),
+        label: Text(label),
+      );
+}
+
+/// Replaces the app bar while rows are selected.
+AppBar selectionAppBar(
+        {required int count,
+        required VoidCallback onClear,
+        double? toolbarHeight}) =>
+    AppBar(
+      toolbarHeight: toolbarHeight,
+      leading: IconButton(
+        tooltip: 'Cancel selection',
+        icon: const Icon(Icons.close),
+        onPressed: onClear,
+      ),
+      title: Text('$count selected'),
+    );
+
+/// Bottom padding of a list that scrolls clear of the floating button, which
+/// sits above the system's own bottom inset.
+double listBottomPadding(BuildContext context) =>
+    AppSpace.fabClearance + MediaQuery.paddingOf(context).bottom;
 
 // ---- Cards and results ------------------------------------------------------
 

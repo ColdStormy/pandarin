@@ -152,11 +152,49 @@ void main() {
     expect(find.byType(AppDialog), findsNothing);
   });
 
-  testWidgets('trash removes the word without a dialog', (t) async {
+  testWidgets('delete from the editor asks first', (t) async {
     final h = await pumpWords(t);
-    await t.tap(find.byTooltip('Remove Danke'));
-    await t.pump();
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
+    await t.tap(find.text('Danke'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete word'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete “Danke”?'), findsOneWidget);
+    await t.tap(find.text('Cancel').last);
+    await t.pumpAndSettle();
+    expect(h.removed, isEmpty);
+    expect(find.text('Edit word'), findsOneWidget);
+
+    await t.tap(find.text('Delete word'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
     expect(h.removed, [2]);
     expect(find.byType(AppDialog), findsNothing);
+  });
+
+  testWidgets('a new word has no delete button', (t) async {
+    await pumpWords(t);
+    await t.tap(find.text('Add word'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete word'), findsNothing);
+  });
+
+  testWidgets('holding selects several words, Delete removes them', (t) async {
+    final h = await pumpWords(t);
+    await t.longPress(find.text('Hallo'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Danke'));
+    await t.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.byType(AppDialog), findsNothing);
+
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete 2 words?'), findsOneWidget);
+    await t.tap(find.text('Delete').last);
+    await t.pumpAndSettle();
+    expect(h.removed, [1, 2]);
+    expect(find.text('Add word'), findsOneWidget);
   });
 }
