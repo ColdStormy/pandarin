@@ -54,8 +54,6 @@ VoidCallback? saveAction(WidgetTester t) =>
     t.widget<TextButton>(find.widgetWithText(TextButton, 'Save')).onPressed;
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('Save needs a name', (t) async {
     await pumpNew(t);
     expect(saveAction(t), isNull);

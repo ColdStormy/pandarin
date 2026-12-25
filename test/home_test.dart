@@ -66,8 +66,6 @@ Future<void> start(WidgetTester t) async {
 }
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('defaults: hanzi to german, all lectures, summed count', (t) async {
     final sem = t.ensureSemantics();
     await pumpHome(t);

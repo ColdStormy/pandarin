@@ -52,8 +52,6 @@ VoidCallback? confirmAction(WidgetTester t, String label) =>
     t.widget<FilledButton>(find.widgetWithText(FilledButton, label)).onPressed;
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('header and rows', (t) async {
     await pumpWords(t);
     expect(find.text('Greetings'), findsOneWidget);

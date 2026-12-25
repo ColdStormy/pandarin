@@ -11,8 +11,6 @@ Future<void> pump(WidgetTester t, Widget child) => t.pumpWidget(MaterialApp(
     ));
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('HanziText is tagged zh-Hans', (t) async {
     await pump(t, const HanziText('你好'));
     expect(t.widget<Text>(find.text('你好')).style?.locale, AppText.zhHans);

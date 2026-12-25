@@ -15,7 +15,6 @@ dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   file_picker: ^13.6.3
-  google_fonts: ^9.0.0
   package_info_plus: ^10.2.2
 
 dev_dependencies:
@@ -27,3 +26,32 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # License of the bundled fonts.
+  assets:
+    - fonts/OFL.txt
+
+  # Rebuild with tool/build_fonts.py.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter-400.ttf
+          weight: 400
+        - asset: fonts/Inter-500.ttf
+          weight: 500
+        - asset: fonts/Inter-600.ttf
+          weight: 600
+        - asset: fonts/Inter-700.ttf
+          weight: 700
+    - family: Noto Sans SC
+      fonts:
+        - asset: fonts/NotoSansSC-400.ttf
+          weight: 400
+        - asset: fonts/NotoSansSC-500.ttf
+          weight: 500
+        - asset: fonts/NotoSansSC-700.ttf
+          weight: 700
+    - family: Noto Serif SC
+      fonts:
+        - asset: fonts/NotoSerifSC-600.ttf
+          weight: 600
