@@ -538,3 +538,45 @@ class CardTable extends StatelessWidget {
     return SurfaceCard(radius: radius, child: table);
   }
 }
+
+/// One of a row of equal buttons of which the selected one is filled.
+class ChoiceButton extends StatelessWidget {
+  const ChoiceButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? AppColors.primary : AppColors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            side: BorderSide(
+                color: selected ? AppColors.primary : AppColors.inputBorder,
+                width: 1.5),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: AppSize.touch,
+              child: Center(
+                child: Text(label,
+                    style: AppText.button.copyWith(
+                        fontSize: 15,
+                        color: selected ? Colors.white : AppColors.text)),
+              ),
+            ),
+          ),
+        ),
+      );
+}

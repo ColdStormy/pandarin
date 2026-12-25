@@ -104,6 +104,19 @@ void main() {
     expect(await d.watchThreshold().first, 60);
   });
 
+  test('browseCards keeps lecture name order, then the order added', () async {
+    final ten = await d.createLecture('Lesson 10', [CardDraft('zehn', 'shí', '十')]);
+    final two = await d.createLecture('Lesson 2', [
+      CardDraft('zwei', 'èr', '二'),
+      CardDraft('eins', 'yī', '一'),
+    ]);
+    await d.createLecture('Other', [CardDraft('drei', 'sān', '三')]);
+
+    expect([for (final c in await d.browseCards({ten, two})) c.german],
+        ['zwei', 'eins', 'zehn']);
+    expect(await d.browseCards({}), isEmpty);
+  });
+
   test('pickCards takes only the chosen lectures, up to the count', () async {
     final drafts = [CardDraft('eins', 'yī', '一'), CardDraft('zwei', 'èr', '二')];
     final a = await d.createLecture('A', drafts);

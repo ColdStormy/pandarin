@@ -3,6 +3,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'db.dart';
 import 'lecture_files.dart';
+import 'screens/browse.dart';
+import 'screens/browse_setup.dart';
 import 'screens/home.dart';
 import 'screens/learn.dart';
 import 'screens/lecture_new.dart';
@@ -41,6 +43,7 @@ class App extends StatelessWidget {
               ),
             ),
             onStart: (session) => _openLearn(context, session),
+            onBrowse: (choice) => _openBrowse(context, choice),
             onOpenSettings: () => _openSettings(context),
           ),
         ),
@@ -59,6 +62,36 @@ class App extends StatelessWidget {
               db.recordResult(id, session.direction, correct),
         ),
       );
+
+  void _openBrowse(BuildContext context, BrowseChoice choice) {
+    var loading = false; // a second tap on Start must not open a second screen
+    _push(
+      context,
+      (context) => BrowseSetupScreen(
+        lectures: db.watchLectures(),
+        choice: choice,
+        onStart: (ids, deckName) async {
+          if (loading) return;
+          loading = true;
+          final cards = await db.browseCards(ids);
+          loading = false;
+          if (cards.isEmpty || !context.mounted) return;
+          // Replaces the setup, so closing the cards goes to Home.
+          await Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => BrowseScreen(
+                cards: cards,
+                deckName: deckName,
+                germanFront: choice.germanFront,
+                onExit: () => Navigator.pop(context),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   /// Replaces the finished session, so back from the summary goes to Home.
   void _openSummary(BuildContext context, Session session) =>

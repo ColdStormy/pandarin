@@ -27,6 +27,29 @@ void main() {
     await t.tap(find.text('Done'));
     await t.pumpAndSettle();
 
+    // Card browsing: bubble, setup, turn, finish, back on the start screen.
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
+        await t.pumpAndSettle();
+      }
+    }
+
+    await t.tap(find.bySemanticsLabel('Browse cards'));
+    await settle();
+    await t.tap(find.text('Greetings'));
+    await t.pump();
+    await t.tap(find.text('Start'));
+    await settle();
+    await t.tap(find.text('Turn'));
+    await t.pumpAndSettle();
+    expect(find.text('Hallo'), findsOneWidget);
+    await t.tap(find.text('Finish'));
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Start learning'), findsOneWidget);
+    // Browsing is not an answer: there are no statistics.
+    expect(await t.runAsync(() => db.select(db.cardStats).get()), isEmpty);
+
     await t.tap(find.byTooltip('Settings'));
     await t.pumpAndSettle();
     await t.tap(find.text('Organize lectures'));

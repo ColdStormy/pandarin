@@ -27,6 +27,13 @@ class Direction {
 /// [count] is the number of cards to ask.
 typedef DeckSelection = ({Set<int>? lectureIds, int count});
 
+/// What card browsing shows: the ticked lectures, and whether the front is the
+/// translation instead of hanzi and pinyin. Kept until the app is closed.
+class BrowseChoice {
+  Set<int> lectureIds = {};
+  bool germanFront = false;
+}
+
 /// In-memory learning session.
 /// [deckName] is what the learning and summary screens show for it.
 class Session {

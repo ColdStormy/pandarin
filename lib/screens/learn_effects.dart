@@ -173,6 +173,7 @@ class SwipeCard extends StatefulWidget {
     required this.leaving,
     required this.onSwipe,
     required this.child,
+    this.canSwipe,
   });
 
   static const threshold = 90.0;
@@ -182,6 +183,9 @@ class SwipeCard extends StatefulWidget {
   final int leaving;
   final ValueChanged<int> onSwipe;
   final Widget child;
+
+  /// If it says no for a side, a swipe to it springs back.
+  final bool Function(int)? canSwipe;
 
   @override
   State<SwipeCard> createState() => _SwipeCardState();
@@ -217,7 +221,9 @@ class _SwipeCardState extends State<SwipeCard> {
       },
       onHorizontalDragEnd: (_) {
         if (!dragging) return;
-        if (dragX.abs() > SwipeCard.threshold && widget.enabled) {
+        if (dragX.abs() > SwipeCard.threshold &&
+            widget.enabled &&
+            (widget.canSwipe?.call(dragX > 0 ? 1 : -1) ?? true)) {
           setState(() => dragging = false);
           widget.onSwipe(dragX > 0 ? 1 : -1);
         } else {

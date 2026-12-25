@@ -48,6 +48,7 @@ Home --Start--> Learning --(deck finished)--> Summary --> Home
 Home --gear--> Settings --Organize lectures--> Organize lectures
 Organize lectures --tap lecture--> Lecture words
 Organize lectures --New lecture--> Adding a lecture
+Home --Cards bubble--> Browse setup --Start--> Cards --Finish / X--> Home
 ```
 
 ### 1. Home
@@ -59,6 +60,7 @@ The screen the user starts on. Kept simple for now.
   - **Learning direction**: a triangle diagram of Pinyin, German and Hanzi with an arrow showing the chosen direction, plus a "From" and a "To" selector. Both selectors can never hold the same language. Picking the language that is already on the other side swaps the two.
   - **Session summary card**: e.g. "20 cards from 2 lectures". Tapping it opens the selection (see 1a).
   - **Memory** switch (off by default): asks the cards that are not memorised first. A card is memorised in the chosen direction once it has at least the "Minimum answers" there and its share of correct answers is above the memory threshold.
+- A small "Cards" bubble at the bottom left of the area around the start button opens card browsing (see 8).
 - Top right: a gear icon that opens Settings.
 
 ### 1a. Choose lectures
@@ -136,6 +138,16 @@ Opened by tapping a lecture. Shows the list of vocabulary of that lecture (hanzi
 - Below: the list of the lecture's cards as a table with three columns (German, Pinyin, Hanzi).
 - Below the table: a medium-sized card with three input fields (German, Pinyin, Hanzi) and a submit button. Submitting adds this card to the lecture's table. All three fields are required.
 - A "Save" action in the top bar saves the lecture and returns to Organize lectures.
+
+### 8. Browsing cards
+
+Leafing through cards without being asked. Nothing is counted in the statistics.
+
+- **Setup**: lectures with checkboxes ("Select all" / "Clear"; nothing ticked at first), a "Card front" choice (Hanzi + Pinyin, the default, or German) and "Start". The choice is kept until the app is closed.
+- **Cards**: all cards of the ticked lectures, lecture by lecture in alphanumerical order, each in the order added; not shuffled.
+  - A card sits in the center. Tapping it or "Turn" flips it between front and back; the back shows what the front does not. Every newly shown card is on its front.
+  - "Next" or swiping left goes forward, swiping right goes back. On the last card the button is "Finish" and returns to Home, as does the X in the top bar.
+  - Keyboard: Space turns, the arrow keys move.
 
 ## Decisions made while building the prototype
 
