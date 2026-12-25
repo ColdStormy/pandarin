@@ -2,6 +2,7 @@ import 'package:pandarin/db.dart';
 import 'package:pandarin/screens/learn.dart';
 import 'package:pandarin/session.dart';
 import 'package:pandarin/ui/theme.dart';
+import 'package:pandarin/ui/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,35 @@ void main() {
     await tapButton(t, 'Next card');
     expect(find.text('谢谢'), findsOneWidget);
     expect(find.text('1 / 3 cards'), findsOneWidget);
+  });
+
+  testWidgets('"I don\'t know" reveals the answer without a try', (t) async {
+    final h = await pumpLearn(t);
+    final link = find.text('I don\'t know · show answer');
+
+    await type(t, 'x');
+    expect(link, findsNothing);
+    await type(t, '');
+    await t.tap(link);
+    await t.pump();
+
+    expect(link, findsNothing);
+    expect(find.text('ANSWER'), findsOneWidget);
+    expect(h.answers, [(1, false)]);
+    final field = t.widget<TextField>(find.byType(TextField));
+    expect(field.decoration!.fillColor, AppColors.surface);
+    expect(field.decoration!.hintText, isNull);
+
+    await tapButton(t, 'Next card');
+    expect(link, findsOneWidget);
+  });
+
+  testWidgets('enter on an empty field does not reveal', (t) async {
+    final h = await pumpLearn(t);
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pump();
+    expect(find.text('ANSWER'), findsNothing);
+    expect(h.answers, isEmpty);
   });
 
   testWidgets('enter moves on after the answer is revealed', (t) async {
