@@ -88,7 +88,9 @@ Entered when a session starts, using the settings from Home.
   - **Correct**: a quick, randomized emoji animation plays, then the next card appears automatically.
   - **Wrong**: the user can rethink and try again, or press the button again to reveal the answer. A revealed card is marked as wrong, and the button then moves on to the next card.
 - When the deck is empty, the session ends and the Session summary is shown.
-- The X in the top bar (and the system's back gesture) finishes the session right away: the Session summary covers the cards done so far, and leftover cards are not counted. Before the first card is done, it returns to Home.
+- The X in the top bar (and the system's back gesture) opens a popup, so a session is not ended by accident:
+  - **Finish session**: shows the Session summary for the cards done so far; leftover cards are not counted. Before the first card is done, it returns to Home.
+  - **Cancel**: continues the session.
 
 ### 3. Session summary
 

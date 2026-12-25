@@ -274,29 +274,59 @@ void main() {
     await finishCorrect(t);
   });
 
-  testWidgets('close button exits while no card is done', (t) async {
-    final h = await pumpLearn(t);
+  Future<void> close(WidgetTester t) async {
     await t.tap(find.byTooltip('End session'));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester t, String label) async {
+    await t.tap(find.text(label));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('close button asks first, cancel resumes', (t) async {
+    final h = await pumpLearn(t);
+    await t.tap(find.text('I don\'t know · show answer'));
+    await t.pump();
+
+    await close(t);
+    expect(find.text('1 of 3 cards done.'), findsOneWidget);
+    // Enter must not move the card behind the dialog.
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(h.session.current!.id, 1);
+
+    await choose(t, 'Cancel');
+    expect((h.exits, h.finished.length), (0, 0));
+
+    await close(t);
+    await choose(t, 'Finish session');
+    expect((h.exits, h.finished.length), (0, 1));
+  });
+
+  testWidgets('finishing before the first card is done just exits', (t) async {
+    final h = await pumpLearn(t);
+    await close(t);
+    await choose(t, 'Finish session');
     expect((h.exits, h.finished.length), (1, 0));
   });
 
-  testWidgets('close button finishes a started session', (t) async {
+  testWidgets('a correct card waits while the dialog is open', (t) async {
     final h = await pumpLearn(t);
     await type(t, 'Hallo');
     await tapButton(t, 'Check');
     await t.tap(find.byTooltip('End session'));
     await t.pump(const Duration(seconds: 3));
-    expect((h.exits, h.finished.length), (0, 1));
-    expect(h.session.current!.id, 1); // the auto-advance was cancelled
+    expect(h.session.current!.id, 1);
+    await choose(t, 'Cancel');
+    expect(h.session.current!.id, 2);
   });
 
-  testWidgets('system back does the same as the close button', (t) async {
-    final h = await pumpLearn(t);
-    await t.tap(find.text('I don\'t know · show answer'));
-    await t.pump();
+  testWidgets('system back asks too', (t) async {
+    await pumpLearn(t);
     await t.binding.handlePopRoute();
-    await t.pump();
-    expect((h.exits, h.finished.length), (0, 1));
+    await t.pumpAndSettle();
+    expect(find.text('Finish session?'), findsOneWidget);
   });
 
   testWidgets('keyboard done submits', (t) async {
