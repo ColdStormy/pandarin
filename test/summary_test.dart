@@ -82,6 +82,19 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
   });
 
+  testWidgets('cards left over from finishing early are not counted', (t) async {
+    final s = Session(Direction(Lang.hanzi, Lang.german), 'Greetings', cards,
+        shuffle: false);
+    s.submit('Hallo');
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(),
+      home: SummaryScreen(session: s, onHome: () {}),
+    ));
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.byType(ResultBadge), findsOneWidget);
+    expect(find.text('Danke'), findsNothing);
+  });
+
   testWidgets('Back to home calls onHome', (t) async {
     var home = 0;
     t.view.physicalSize = const Size(780, 1688);
