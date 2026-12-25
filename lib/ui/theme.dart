@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../session.dart';
 import 'tokens.dart';
 
 /// Fonts: Inter for UI, Noto Sans SC / Noto Serif SC for Simplified hanzi.
+/// They are bundled from fonts/, the Chinese ones with common characters only.
 abstract final class AppText {
-  /// Tests switch this off so no fonts are fetched.
-  static bool useGoogleFonts = true;
+  static const latinFamily = 'Inter';
+  static const hanziFamily = 'Noto Sans SC';
+
+  /// For hanzi inside text set in another family.
+  static const fallback = [hanziFamily];
 
   /// Tags hanzi as Simplified Chinese so the platform picks the right glyphs.
   static const zhHans = Locale('zh', 'Hans');
@@ -21,7 +24,9 @@ abstract final class AppText {
     double? height,
     Locale? locale,
   }) {
-    final base = TextStyle(
+    return TextStyle(
+      fontFamily: family,
+      fontFamilyFallback: fallback,
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -29,12 +34,11 @@ abstract final class AppText {
       height: height,
       locale: locale,
     );
-    return useGoogleFonts ? GoogleFonts.getFont(family, textStyle: base) : base;
   }
 
   static TextStyle inter(double size, FontWeight weight,
           {Color color = AppColors.text, double? letterSpacing}) =>
-      _style('Inter', size, weight, color: color, letterSpacing: letterSpacing);
+      _style(latinFamily, size, weight, color: color, letterSpacing: letterSpacing);
 
   static TextStyle get headline =>
       inter(26, FontWeight.w700, letterSpacing: -0.26);
@@ -62,7 +66,7 @@ abstract final class AppText {
           bool serif = false,
           Color color = AppColors.text,
           double? letterSpacing}) =>
-      _style(serif ? 'Noto Serif SC' : 'Noto Sans SC', size,
+      _style(serif ? 'Noto Serif SC' : hanziFamily, size,
           serif ? FontWeight.w600 : weight,
           color: color, letterSpacing: letterSpacing, locale: zhHans);
 
@@ -112,6 +116,8 @@ ThemeData buildTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: AppText.latinFamily,
+    fontFamilyFallback: AppText.fallback,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
     textTheme: TextTheme(

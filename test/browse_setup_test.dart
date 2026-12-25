@@ -42,7 +42,6 @@ Future<void> tap(WidgetTester t, String text) async {
 }
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
   setUp(started.clear);
 
   testWidgets('nothing is ticked at first; ticking enables start', (t) async {

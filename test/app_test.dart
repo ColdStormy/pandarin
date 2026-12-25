@@ -1,13 +1,10 @@
 import 'package:pandarin/app.dart';
 import 'package:pandarin/db.dart';
-import 'package:pandarin/ui/theme.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('home, settings and a session run against a real database', (t) async {
     t.view.physicalSize = const Size(780, 1688); // 390 x 844 logical
     t.view.devicePixelRatio = 2;

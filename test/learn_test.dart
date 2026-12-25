@@ -73,8 +73,6 @@ Future<void> dragCard(WidgetTester t, double dx) => t.dragFrom(
     Offset(dx, 0));
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('initial state', (t) async {
     await pumpLearn(t);
     expect(find.text('你好'), findsOneWidget);

@@ -46,8 +46,6 @@ Future<void> openDialog(WidgetTester t, String tooltip) async {
 }
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('rows show name and word count', (t) async {
     await pumpLectures(t);
     expect(find.text('Lecture A'), findsOneWidget);

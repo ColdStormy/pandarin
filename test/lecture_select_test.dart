@@ -46,8 +46,6 @@ bool doneEnabled(WidgetTester t) =>
     t.widget<FilledButton>(find.byType(FilledButton)).onPressed != null;
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('shows the current selection and returns the new one', (t) async {
     final popped = await open(t, (lectureIds: {2}, count: 20));
     expect(checks(t), [false, true]);

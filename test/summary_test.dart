@@ -42,8 +42,6 @@ Future<void> pumpSummary(WidgetTester t, List<bool> outcomes) async {
 }
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('header, accuracy and counts', (t) async {
     await pumpSummary(t, [true, false, true]);
     expect(find.text('SESSION COMPLETE'), findsOneWidget);

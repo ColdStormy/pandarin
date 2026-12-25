@@ -22,8 +22,6 @@ SettingsScreen _screen({
     );
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('shows the lectures tile and the threshold', (t) async {
     await t.pumpWidget(MaterialApp(
         theme: buildTheme(),

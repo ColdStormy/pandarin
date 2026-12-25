@@ -8,8 +8,6 @@ LectureInfo info(int id, String name, int n) =>
     (lecture: Lecture(id: id, name: name), cardCount: n);
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('select lectures and export their ids', (t) async {
     Set<int>? exported;
     await t.pumpWidget(MaterialApp(

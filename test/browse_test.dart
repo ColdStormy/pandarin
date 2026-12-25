@@ -59,8 +59,6 @@ void shows(String counter, {required bool german}) {
 }
 
 void main() {
-  setUpAll(() => AppText.useGoogleFonts = false);
-
   testWidgets('tap and Turn flip the card back and forth', (t) async {
     await pump(t);
     shows('1 / 3', german: false);

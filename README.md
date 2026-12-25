@@ -11,6 +11,13 @@ Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android + Window
   replaces its cards). Samples are in `lectures/`. On Linux the file dialogs
   need `zenity` or `kdialog`.
 
+## Fonts
+
+Inter, Noto Sans SC and Noto Serif SC are bundled in `fonts/`, so the app needs no
+internet. The Chinese fonts contain the common GB2312 characters; rarer ones use
+the system font. To rebuild them: `pip install fonttools && python3 tool/build_fonts.py`.
+License: `fonts/OFL.txt`.
+
 ## Development
 
 ```bash
