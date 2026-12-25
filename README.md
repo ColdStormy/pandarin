@@ -4,6 +4,7 @@ Bare-bones offline Chinese vocabulary trainer (Flutter, Linux + Android + Window
 
 - Create cards (Han, Pinyin, Deutsch).
 - Drill in three directions: Han → Pinyin/Deutsch, Deutsch → Pinyin/Han, Pinyin → Deutsch.
+- Browse the cards of chosen lectures without being asked: tap to turn, swipe to move.
 - Pinyin answers accept tone marks or numbers (`nǐ hǎo` = `ni3hao3`).
 - Settings → Import / Export lectures as CSV: one file per lecture, header
   `hanzi,pinyin,german`, lecture name = file name (importing an existing name

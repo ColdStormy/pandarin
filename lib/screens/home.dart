@@ -16,6 +16,7 @@ class HomeScreen extends StatefulWidget {
     required this.loadCards,
     required this.onChooseDeck,
     required this.onStart,
+    required this.onBrowse,
     required this.onOpenSettings,
   });
 
@@ -28,6 +29,9 @@ class HomeScreen extends StatefulWidget {
   /// Lets the user change the selection; null keeps it.
   final Future<DeckSelection?> Function(DeckSelection current) onChooseDeck;
   final ValueChanged<Session> onStart;
+
+  /// Opens card browsing; the choice is updated by what the user picks there.
+  final ValueChanged<BrowseChoice> onBrowse;
   final VoidCallback onOpenSettings;
 
   @override
@@ -41,6 +45,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Whether sessions ask unknown cards before memorised ones.
   bool memory = false;
+
+  final browse = BrowseChoice();
 
   Future<void> _start(Set<int>? ids, String deckName) async {
     final cards =
@@ -100,10 +106,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 hasScrollBody: false,
                 child: Column(children: [
                   Expanded(
-                    child: Center(
-                      child: _StartButton(
-                          onPressed: count == 0 ? null : () => _start(ids, deckName)),
-                    ),
+                    child: Stack(children: [
+                      Center(
+                        child: _StartButton(
+                            onPressed: count == 0
+                                ? null
+                                : () => _start(ids, deckName)),
+                      ),
+                      Positioned(
+                        left: AppSpace.s,
+                        bottom: AppSpace.s,
+                        child: _BrowseBubble(
+                            onPressed: () => widget.onBrowse(browse)),
+                      ),
+                    ]),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -237,6 +253,44 @@ class _StartButton extends StatelessWidget {
   }
 }
 
+/// Small round button beside the start button that opens card browsing.
+class _BrowseBubble extends StatelessWidget {
+  const _BrowseBubble({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Browse cards',
+        excludeSemantics: true,
+        onTap: onPressed,
+        child: Material(
+          key: const Key('browse-bubble'),
+          color: AppColors.surface,
+          shape: const CircleBorder(
+              side: BorderSide(color: AppColors.primary, width: 2)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: SizedBox.square(
+              dimension: 76,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('卡',
+                      style: AppText.hanzi(26, serif: true, color: AppColors.primary)
+                          .copyWith(height: 1.1)),
+                  Text('Cards',
+                      style: AppText.inter(12, FontWeight.w600,
+                          color: AppColors.primary)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// Row of three equal toggle buttons, one per language.
 class _LangChips extends StatelessWidget {
   const _LangChips({
@@ -262,36 +316,17 @@ class _LangChips extends StatelessWidget {
             Row(children: [
               for (final (i, l) in Lang.values.indexed) ...[
                 if (i > 0) const SizedBox(width: AppSpace.s),
-                Expanded(child: _chip(l, l == selected)),
+                Expanded(
+                  child: ChoiceButton(
+                    key: ValueKey('$keyPrefix-${l.name}'),
+                    label: l.label,
+                    selected: l == selected,
+                    onTap: () => onPick(l),
+                  ),
+                ),
               ],
             ]),
           ],
-        ),
-      );
-
-  Widget _chip(Lang l, bool on) => Semantics(
-        button: true,
-        selected: on,
-        child: Material(
-          key: ValueKey('$keyPrefix-${l.name}'),
-          color: on ? AppColors.primary : AppColors.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.chip),
-            side: BorderSide(
-                color: on ? AppColors.primary : AppColors.inputBorder, width: 1.5),
-          ),
-          child: InkWell(
-            onTap: () => onPick(l),
-            child: SizedBox(
-              height: AppSize.touch,
-              child: Center(
-                child: Text(l.label,
-                    style: AppText.button.copyWith(
-                        fontSize: 15, color: on ? Colors.white : AppColors.text)),
-              ),
-            ),
-          ),
         ),
       );
 }

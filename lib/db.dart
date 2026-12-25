@@ -251,6 +251,16 @@ class AppDb extends _$AppDb {
   /// Cards of one lecture, or of all lectures when [lectureId] is null.
   Future<List<VocabCard>> cardsFor(int? lectureId) => _cards(lectureId).get();
 
+  /// All cards of the lectures, lecture by lecture as they are listed, each in
+  /// the order the cards were added.
+  Future<List<VocabCard>> browseCards(Set<int> lectureIds) async {
+    final listed = await watchLectures().first;
+    return [
+      for (final l in listed)
+        if (lectureIds.contains(l.lecture.id)) ...await cardsFor(l.lecture.id),
+    ];
+  }
+
   /// Draws up to [count] cards of the lectures (all when [lectureIds] is null)
   /// by chance: the lower the success rate in direction [d], the likelier.
   /// With [memory], memorised cards only fill the places the others leave.

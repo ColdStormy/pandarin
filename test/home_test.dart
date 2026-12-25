@@ -21,6 +21,7 @@ class Harness {
   final offered = <DeckSelection>[];
   DeckSelection? choice;
   var settingsOpened = 0;
+  final browsed = <BrowseChoice>[];
 
   Widget app(Stream<List<LectureInfo>> stream) => MaterialApp(
         theme: buildTheme(),
@@ -35,6 +36,7 @@ class Harness {
             return choice;
           },
           onStart: started.add,
+          onBrowse: browsed.add,
           onOpenSettings: () => settingsOpened++,
         ),
       );
@@ -137,6 +139,33 @@ void main() {
     await t.tap(find.text('Start learning'), warnIfMissed: false);
     await t.pump();
     expect(h.started, isEmpty);
+  });
+
+  testWidgets('the cards bubble opens browsing, not a session', (t) async {
+    final h = await pumpHome(t);
+    await t.tap(find.byKey(const Key('browse-bubble')));
+    expect(h.browsed, hasLength(1));
+    expect(h.started, isEmpty);
+  });
+
+  testWidgets('the bubble stays clear of the start button', (t) async {
+    for (final size in const [Size(360, 640), Size(390, 844)]) {
+      await pumpHome(t);
+      t.view.physicalSize = size * 2;
+      await t.pumpAndSettle();
+      final bubble = find.byKey(const Key('browse-bubble'));
+      final start = find.ancestor(
+          of: find.text('Start learning'), matching: find.byType(InkWell));
+      final distance = (t.getCenter(bubble) - t.getCenter(start)).distance;
+      // Both radii plus the 10 px ring around the start button, which is drawn
+      // as wide as the shorter side of its box.
+      expect(
+          distance,
+          greaterThanOrEqualTo(t.getSize(bubble).width / 2 +
+              t.getSize(start).shortestSide / 2 +
+              10),
+          reason: '$size');
+    }
   });
 
   testWidgets('gear opens settings', (t) async {
