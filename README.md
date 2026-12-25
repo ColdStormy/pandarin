@@ -29,6 +29,7 @@ Android builds need a JDK ≤ 25 (e.g. `JAVA_HOME=/opt/android-studio/jbr`) and 
 
 Actions → **Release APK** → *Run workflow* publishes a signed `pandarin.apk`
 under Releases; installing it over the previous one keeps the data.
+The APK is built for 64-bit ARM (`arm64-v8a`) devices only.
 
 It needs two repository secrets: `KEYSTORE_BASE64` (`base64 -w0` of the
 keystore, key alias `pandarin`) and `KEYSTORE_PASSWORD`. Back up both: without
