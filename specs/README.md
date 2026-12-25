@@ -85,6 +85,7 @@ Entered when a session starts, using the settings from Home.
   - Bottom of the card: the submit button.
 - The card can be swiped to either side to skip it. A skipped card goes to the **end of the deck**. (The prototype also has a small "Skip" button as a non-gesture alternative.)
 - At the bottom of the screen, statistics: how many cards are done out of how many cards, and the lecture name (plus a progress bar).
+- **No idea**: while the input field is empty and nothing was tried yet, a small "I don't know · show answer" link sits below it. It reveals the answer at once; the card is marked as wrong, as with any reveal. Submitting an empty field does nothing.
 - Submitting an answer:
   - **Correct**: a quick, randomized emoji animation plays, then the next card appears automatically.
   - **Wrong**: the user can rethink and try again, or press the button again to reveal the answer. A revealed card is marked as wrong, and the button then moves on to the next card.

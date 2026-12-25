@@ -86,6 +86,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #1F4E
       <form onSubmit="{{ onSubmit }}" autocomplete="off" style="flex:none;display:flex;flex-direction:column;gap:8px">
         <input type="text" value="{{ input }}" onChange="{{ onInput }}" placeholder="{{ placeholder }}" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="{{ inputStyle }}">
         <div aria-live="polite" style="min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center">
+          <sc-if value="{{ canGiveUp }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ onGiveUp }}" style="min-height:44px;padding:0 12px;border:0;background:none;font:600 14px Inter,sans-serif;color:#3E4654;cursor:pointer">I don't know · show answer</button>
+          </sc-if>
           <sc-if value="{{ isWrong }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35;color:#A12D1F;font-weight:500">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -246,7 +249,7 @@ class Component extends DCLogic {
     if (p === 'correct') btnLabel = 'Correct';
 
     let bc = '#D5D9E0', bg = '#FFFFFF';
-    if (p === 'wrong' || p === 'revealed') { bc = '#C23B2B'; bg = '#FDF3F1'; }
+    if (p === 'wrong' || (p === 'revealed' && s.lastAttempt)) { bc = '#C23B2B'; bg = '#FDF3F1'; }
     if (p === 'correct') { bc = '#1E7F5C'; bg = '#EAF6F0'; }
     const anim = p === 'wrong' ? 'animation:' + (s.shake % 2 ? 'shakeA' : 'shakeB') + ' .35s;' : '';
     const inputStyle = 'width:100%;height:64px;border-radius:16px;border:2px solid ' + bc + ';background:' + bg + ';padding:0 16px;text-align:center;font-size:24px;font-weight:500;font-family:' + inFont + ';color:#14181F;' + anim;
@@ -264,6 +267,8 @@ class Component extends DCLogic {
       canSkip: this.canSkipNow(),
       onSkip: () => this.skip(-1),
       onDown: (e) => this.down(e), onMove: (e) => this.move(e), onUp: () => this.up(),
+      canGiveUp: p === 'input' && s.input.trim() === '' && !s.leaving,
+      onGiveUp: () => this.reveal(card),
       cardStyle, finished, active: !finished, done, total,
       isCorrect: p === 'correct', isWrong: p === 'wrong', isRevealed: p === 'revealed',
       burstMain: s.burst ? s.burst.main : '', particles,

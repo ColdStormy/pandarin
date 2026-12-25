@@ -103,6 +103,14 @@ class _LearnScreenState extends State<LearnScreen> {
     });
   }
 
+  /// Gives up on the current card and shows its answer.
+  void _reveal() {
+    if (session.current == null || session.answered || leaving != 0) return;
+    final id = session.current!.id;
+    setState(session.reveal);
+    widget.onResult(id, false);
+  }
+
   void _submit() {
     if (session.current == null || leaving != 0) return;
     final phase = _phase;
@@ -112,9 +120,7 @@ class _LearnScreenState extends State<LearnScreen> {
     final id = session.current!.id;
     final text = controller.text.trim();
     if (phase == _Phase.wrong && (text.isEmpty || text == lastAttempt)) {
-      setState(session.reveal);
-      widget.onResult(id, false);
-      return;
+      return _reveal();
     }
     if (text.isEmpty) return;
 
@@ -354,7 +360,10 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   Widget _answerField(_Phase phase) {
+    // Revealed without a try: there is no wrong answer to mark.
+    final gaveUp = phase == _Phase.revealed && lastAttempt == null;
     final (border, fill) = switch (phase) {
+      _Phase.revealed when gaveUp => (AppColors.inputBorder, AppColors.surface),
       _Phase.wrong || _Phase.revealed => (AppColors.error, AppColors.errorField),
       _Phase.correct => (AppColors.success, AppColors.successField),
       _Phase.input => (AppColors.inputBorder, AppColors.surface),
@@ -375,7 +384,7 @@ class _LearnScreenState extends State<LearnScreen> {
       onChanged: (_) => setState(() {}),
       onEditingComplete: _submit,
       decoration: InputDecoration(
-        hintText: 'Type the ${direction.to.label}…',
+        hintText: gaveUp ? null : 'Type the ${direction.to.label}…',
         hintStyle: AppText.forLang(direction.to, 24, FontWeight.w400)
             .copyWith(color: AppColors.placeholder),
         fillColor: fill,
@@ -389,7 +398,15 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   Widget _feedback(VocabCard card, _Phase phase) => switch (phase) {
-        _Phase.input => const SizedBox.shrink(),
+        _Phase.input => controller.text.trim().isEmpty
+            ? TextButton(
+                onPressed: _reveal,
+                style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    minimumSize: const Size(0, AppSize.touch)),
+                child: const Text('I don\'t know · show answer'),
+              )
+            : const SizedBox.shrink(),
         _Phase.wrong => Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.error_outline, size: 20, color: AppColors.errorText),
             const SizedBox(width: AppSpace.s),
