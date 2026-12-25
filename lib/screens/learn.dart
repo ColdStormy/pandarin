@@ -103,12 +103,36 @@ class _LearnScreenState extends State<LearnScreen> {
     });
   }
 
-  /// Ends the session here, with the summary of the cards done so far. Without
-  /// any there is nothing to show, so it just exits.
-  void _finish() {
+  /// Asks before ending a session that still shows a card; cancelling resumes
+  /// it. Without any card done there is no summary to show, so it just exits.
+  Future<void> _end() async {
+    if (session.finished) return widget.onFinished(session);
     if (leaving != 0) return; // the skip lands first
-    _timer?.cancel();
-    session.done == 0 ? widget.onExit() : widget.onFinished(session);
+    _timer?.cancel(); // no auto-advance behind the dialog
+
+    var finish = false;
+    await showAppDialog(
+        context,
+        AppDialog(
+          title: 'Finish session?',
+          content: Text(
+              session.done == 0
+                  ? 'No cards done yet, so this takes you back to Home.'
+                  : '${session.done} of ${session.total} cards done.',
+              style: AppText.body
+                  .copyWith(height: 1.45, color: AppColors.textSecondary)),
+          confirmLabel: 'Finish session',
+          onConfirm: () => finish = true,
+        ));
+    if (!mounted) return;
+
+    if (finish) {
+      session.done == 0 ? widget.onExit() : widget.onFinished(session);
+    } else if (_phase == _Phase.correct) {
+      _advance();
+    } else {
+      focus.requestFocus();
+    }
   }
 
   /// Gives up on the current card and shows its answer.
@@ -150,7 +174,12 @@ class _LearnScreenState extends State<LearnScreen> {
   /// Enter moves on once the answer is revealed; the arrows swipe the card
   /// away while the answer box is empty, so they still move the caret in a typed answer.
   KeyEventResult _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent || !mounted) return KeyEventResult.ignored;
+    // Keys belong to the dialog while one is open.
+    if (event is! KeyDownEvent ||
+        !mounted ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.enter && _phase == _Phase.revealed && leaving == 0) {
       _advance();
@@ -182,7 +211,7 @@ class _LearnScreenState extends State<LearnScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _finish();
+        if (!didPop) _end();
       },
       child: _screen(),
     );
@@ -196,7 +225,7 @@ class _LearnScreenState extends State<LearnScreen> {
         leading: IconButton(
           tooltip: 'End session',
           icon: const Icon(Icons.close),
-          onPressed: _finish,
+          onPressed: _end,
         ),
         title: _DirectionPill(direction.label),
         actions: [

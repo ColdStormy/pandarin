@@ -297,7 +297,11 @@ class AppDialog extends StatelessWidget {
                 const SizedBox(width: AppSpace.s10),
                 Expanded(
                   child: FilledButton(
-                    style: destructive ? AppButtons.destructive : null,
+                    // Narrow padding keeps a two-word label on one line.
+                    style: (destructive ? AppButtons.destructive : const ButtonStyle())
+                        .merge(FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.s))),
                     onPressed:
                         onConfirm == null ? null : () => confirm(context, onConfirm),
                     child: Text(confirmLabel),
