@@ -7,7 +7,8 @@ import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../ui/widgets.dart';
 
-/// Result of a finished [Session]: accuracy, counts and every word with its outcome.
+/// Result of a [Session]: accuracy, counts and every answered word with its
+/// outcome. Cards left over from finishing early do not appear.
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key, required this.session, required this.onHome});
 
@@ -90,7 +91,7 @@ class SummaryScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Count(session.total, 'cards', AppColors.text),
+                  _Count(session.done, 'cards', AppColors.text),
                   const SizedBox(height: AppSpace.s10),
                   _Count(session.right, 'right', AppColors.successText),
                   const SizedBox(height: AppSpace.s10),
@@ -107,9 +108,9 @@ class SummaryScreen extends StatelessWidget {
         maxHeight: maxHeight,
         trailingHeader: 'Result',
         rows: [
-          for (final c in session.cards)
+          for (final c in session.cards.where((c) => session.results.containsKey(c.id)))
             () {
-              final right = session.results[c.id] == true;
+              final right = session.results[c.id]!;
               return CardRow(
                 c.german,
                 c.pinyin,
