@@ -13,8 +13,6 @@ import 'learn_effects.dart';
 
 enum _Phase { input, wrong, correct, revealed }
 
-enum _End { finish, abort }
-
 /// Runs a [Session]: shows one card at a time and checks the typed answer.
 class LearnScreen extends StatefulWidget {
   const LearnScreen({
@@ -105,26 +103,12 @@ class _LearnScreenState extends State<LearnScreen> {
     });
   }
 
-  /// Asks how to end a session that still shows a card; cancelling resumes it.
-  Future<void> _end() async {
-    if (session.finished) return widget.onExit();
+  /// Ends the session here, with the summary of the cards done so far. Without
+  /// any there is nothing to show, so it just exits.
+  void _finish() {
     if (leaving != 0) return; // the skip lands first
-    _timer?.cancel(); // no auto-advance behind the dialog
-    final choice = await showAppDialog<_End>(
-        context, _EndDialog(done: session.done, total: session.total));
-    if (!mounted) return;
-    switch (choice) {
-      case _End.finish:
-        widget.onFinished(session);
-      case _End.abort:
-        widget.onExit();
-      case null:
-        if (_phase == _Phase.correct) {
-          _advance();
-        } else {
-          focus.requestFocus();
-        }
-    }
+    _timer?.cancel();
+    session.done == 0 ? widget.onExit() : widget.onFinished(session);
   }
 
   /// Gives up on the current card and shows its answer.
@@ -166,12 +150,7 @@ class _LearnScreenState extends State<LearnScreen> {
   /// Enter moves on once the answer is revealed; the arrows swipe the card
   /// away while the answer box is empty, so they still move the caret in a typed answer.
   KeyEventResult _onKey(KeyEvent event) {
-    // Keys belong to the dialog while one is open.
-    if (event is! KeyDownEvent ||
-        !mounted ||
-        ModalRoute.of(context)?.isCurrent == false) {
-      return KeyEventResult.ignored;
-    }
+    if (event is! KeyDownEvent || !mounted) return KeyEventResult.ignored;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.enter && _phase == _Phase.revealed && leaving == 0) {
       _advance();
@@ -199,11 +178,11 @@ class _LearnScreenState extends State<LearnScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // The system's back gesture asks the same as the close button.
+    // The system's back gesture does the same as the close button.
     return PopScope(
-      canPop: session.finished,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _end();
+        if (!didPop) _finish();
       },
       child: _screen(),
     );
@@ -217,7 +196,7 @@ class _LearnScreenState extends State<LearnScreen> {
         leading: IconButton(
           tooltip: 'End session',
           icon: const Icon(Icons.close),
-          onPressed: _end,
+          onPressed: _finish,
         ),
         title: _DirectionPill(direction.label),
         actions: [
@@ -495,53 +474,6 @@ class _LearnScreenState extends State<LearnScreen> {
             ),
           ),
         ]),
-      );
-}
-
-class _EndDialog extends StatelessWidget {
-  const _EndDialog({required this.done, required this.total});
-
-  final int done, total;
-
-  @override
-  Widget build(BuildContext context) => Dialog(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('End session?', style: AppText.pageTitle),
-              const SizedBox(height: AppSpace.s14),
-              Text(
-                done == 0
-                    ? 'No cards done yet, so there is nothing to summarise.'
-                    : '$done of $total cards done. Finish to see how they went.',
-                style: AppText.body
-                    .copyWith(height: 1.45, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: AppSpace.xl),
-              FilledButton(
-                onPressed: done == 0
-                    ? null
-                    : () => Navigator.pop(context, _End.finish),
-                child: const Text('Finish session'),
-              ),
-              const SizedBox(height: AppSpace.s10),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.errorText),
-                onPressed: () => Navigator.pop(context, _End.abort),
-                child: const Text('Abort session'),
-              ),
-              const SizedBox(height: AppSpace.s),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
-        ),
       );
 }
 
