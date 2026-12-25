@@ -55,6 +55,8 @@ void main() {
 
     await t.tap(find.byTooltip('End session'));
     await t.pumpAndSettle();
+    await t.tap(find.text('Back to home'));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip('Settings'));
     await t.pumpAndSettle();
     await t.tap(find.text('Organize lectures'));

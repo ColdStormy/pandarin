@@ -274,56 +274,29 @@ void main() {
     await finishCorrect(t);
   });
 
-  testWidgets('close button can finish, abort or cancel', (t) async {
+  testWidgets('close button exits while no card is done', (t) async {
     final h = await pumpLearn(t);
-    final close = find.byTooltip('End session');
-    final finish = button('Finish session');
-
-    // Nothing done yet: there is nothing to finish.
-    await t.tap(close);
-    await t.pumpAndSettle();
-    expect(t.widget<FilledButton>(finish).onPressed, isNull);
-    await t.tap(find.text('Cancel'));
-    await t.pumpAndSettle();
-    expect((h.exits, h.finished.length), (0, 0));
-
-    await t.tap(find.text('I don\'t know · show answer'));
-    await t.pump();
-    await t.tap(close);
-    await t.pumpAndSettle();
-    expect(find.textContaining('1 of 3 cards done'), findsOneWidget);
-    // Enter must not move the card behind the dialog.
-    await t.sendKeyEvent(LogicalKeyboardKey.enter);
-    await t.pumpAndSettle();
-    expect(h.session.current!.id, 1);
-    await t.tap(finish);
-    await t.pumpAndSettle();
-    expect((h.exits, h.finished.length), (0, 1));
-
-    await t.tap(close);
-    await t.pumpAndSettle();
-    await t.tap(find.text('Abort session'));
-    await t.pumpAndSettle();
-    expect((h.exits, h.finished.length), (1, 1));
+    await t.tap(find.byTooltip('End session'));
+    expect((h.exits, h.finished.length), (1, 0));
   });
 
-  testWidgets('system back asks too', (t) async {
-    await pumpLearn(t);
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
-    expect(find.text('End session?'), findsOneWidget);
-  });
-
-  testWidgets('a correct card waits while the dialog is open', (t) async {
+  testWidgets('close button finishes a started session', (t) async {
     final h = await pumpLearn(t);
     await type(t, 'Hallo');
     await tapButton(t, 'Check');
     await t.tap(find.byTooltip('End session'));
     await t.pump(const Duration(seconds: 3));
-    expect(h.session.current!.id, 1);
-    await t.tap(find.text('Cancel'));
-    await t.pumpAndSettle();
-    expect(h.session.current!.id, 2);
+    expect((h.exits, h.finished.length), (0, 1));
+    expect(h.session.current!.id, 1); // the auto-advance was cancelled
+  });
+
+  testWidgets('system back does the same as the close button', (t) async {
+    final h = await pumpLearn(t);
+    await t.tap(find.text('I don\'t know · show answer'));
+    await t.pump();
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect((h.exits, h.finished.length), (0, 1));
   });
 
   testWidgets('keyboard done submits', (t) async {
